@@ -1,27 +1,40 @@
 ---
 title: "Prebid Server adapter"
-description: "Add the AdPlayX bidder to your Prebid Server setup for in-app video."
+description: "Add the AdPlayX bidder to your Prebid Server so your in-app video supply reaches the AdPlayX exchange."
 ---
 
-If you already run Prebid Server, add AdPlayX as a bidder next to your existing ones. Your supply reaches the AdPlayX exchange over OpenRTB 2.6.
+AdPlayX has a bidder in Prebid Server Java. If you already run Prebid Server, you add AdPlayX like any other bidder. The adapter is part of the open-source [prebid-server-java](https://github.com/prebid/prebid-server-java) project, added in [pull request #4582](https://github.com/prebid/prebid-server-java/pull/4582).
 
 | Item | Value |
 |---|---|
 | Bidder code | `adplayx` |
-| Format | In-app video |
+| Prebid Server | Java |
 | Protocol | OpenRTB 2.6 |
+| Endpoint | `https://api.adplayx.net/v1.0/ortb` |
+| Format | In-app video |
+| Support | [support@adplayx.com](mailto:support@adplayx.com) |
 
-## Get set up
+## Add AdPlayX to your Prebid Server
 
 <Steps>
-  <Step title="Get your credentials">
-    Email [monetize@adplayx.com](mailto:monetize@adplayx.com). You receive an app token and placement details for your app.
+  <Step title="Get your app token">
+    Email [monetize@adplayx.com](mailto:monetize@adplayx.com). You receive an `apptoken` for each app, and a `placementid` for each ad slot if you use them.
+  </Step>
+  <Step title="Use a Prebid Server Java build that includes the adapter">
+    Run a recent release of Prebid Server Java that contains the AdPlayX adapter.
   </Step>
   <Step title="Enable the bidder">
-    Add the `adplayx` bidder to your Prebid Server configuration.
+    Bidders are turned off by default. Enable AdPlayX in your Prebid Server configuration.
+
+    ```yaml application.yaml
+    adapters:
+      adplayx:
+        enabled: true
+        endpoint: https://api.adplayx.net/v1.0/ortb
+    ```
   </Step>
-  <Step title="Pass the bidder params">
-    Send your app token and placement ID in the bidder object of each impression. See the example below.
+  <Step title="Send the bidder params">
+    Add `adplayx` to each impression in your request or stored request, with your app token and placement ID. See [Bidder params](#bidder-params).
   </Step>
   <Step title="Go live">
     Confirm go-live with your AdPlayX contact.
@@ -32,21 +45,56 @@ If you already run Prebid Server, add AdPlayX as a bidder next to your existing 
 
 | Param | Type | Required | Description |
 |---|---|---|---|
-| `apptoken` | string | Required | The app token AdPlayX issued for your app. |
-| `placementid` | string | Required | The placement ID for the ad slot. |
+| `apptoken` | string | Required | The app token AdPlayX issued for your app. Impressions with a blank token are dropped. |
+| `placementid` | string | Optional | The AdPlayX [placement ID](/rewarded-placement#placement-ids) for the ad slot. |
 
-```json Stored request, imp[].ext
+```json imp[].ext.prebid.bidder
 {
-  "ext": {
-    "bidder": {
-      "apptoken": "YOUR_APP_TOKEN",
-      "placementid": "42"
-    }
+  "adplayx": {
+    "apptoken": "YOUR_APP_TOKEN",
+    "placementid": "42"
   }
 }
 ```
 
-See [Full examples](/openrtb/examples) for a complete sample request and response.
+In the request that reaches the exchange, the bidder object arrives as `imp.ext.bidder`. See [Full examples](/openrtb/examples) for a complete sample request and response.
+
+## How the adapter behaves
+
+- It sends one OpenRTB request for each impression.
+- It adds your `apptoken` and `placementid` to the endpoint as query parameters. See [Supply integration](/openrtb/supply-integration).
+- It reads the winning bid's media type from the impression, so video bids come back as video.
+- VAST modification is allowed, so the exchange can add its tracking beacons. See [VAST tracking](/openrtb/vast-tracking).
+- Privacy signals in your request, such as GDPR, CCPA and COPPA, pass through. See [Bid request](/openrtb/bid-request).
+
+## Calling Prebid Server from your app
+
+Your app or ad server calls your own Prebid Server, which then calls AdPlayX. Nothing changes on the app side.
+
+<Tabs>
+  <Tab title="Prebid Mobile SDK">
+    Add `adplayx` as a bidder in the stored request your app uses, with the params above.
+  </Tab>
+  <Tab title="Direct OpenRTB request">
+    Include the bidder object in `imp[].ext.prebid.bidder`:
+
+    ```json
+    {
+      "imp": [{
+        "id": "1",
+        "video": { "mimes": ["video/mp4"], "protocols": [2, 3, 5, 6] },
+        "ext": {
+          "prebid": {
+            "bidder": {
+              "adplayx": { "apptoken": "YOUR_APP_TOKEN", "placementid": "42" }
+            }
+          }
+        }
+      }]
+    }
+    ```
+  </Tab>
+</Tabs>
 
 ## Prefer to connect directly?
 
