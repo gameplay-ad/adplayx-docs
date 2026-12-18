@@ -11,45 +11,42 @@ The AdPlayX iOS SDK connects your app to the exchange and adds the rewarded plac
 |---|---|
 | iOS | 13.0 or later |
 | Xcode | 14.0 or later |
-| Swift | 5.0 or later (Objective-C also supported) |
+| Swift | 5.5 or later (async/await) |
+| Objective-C | Supported through the SDK's bridge |
 
 You also need an **app token** for your app. Email [monetize@adplayx.com](mailto:monetize@adplayx.com) to get one.
 
-The SDK links these system frameworks for you: Foundation, UIKit, AVKit, AVFoundation, WebKit, Network, StoreKit, AppTrackingTransparency, AdSupport, CoreLocation, SystemConfiguration and CoreTelephony.
-
 ## Install
 
-<Tabs>
-  <Tab title="Swift Package Manager">
-    In Xcode, choose **File → Add Packages...**, enter the repository URL, select a version and click **Add Package**. Or add it to `Package.swift`:
+The SDK ships as an XCFramework. Swift Package Manager and CocoaPods aren't available yet.
 
-    ```swift Package.swift
-    dependencies: [
-        .package(url: "https://github.com/gameplay-ad/ios-sdk.git", from: "1.0.0")
-    ]
+<Steps>
+  <Step title="Get the framework">
+    Ask your AdPlayX contact for the latest `AdPlayX.xcframework`.
+  </Step>
+  <Step title="Add it to your project">
+    Drag `AdPlayX.xcframework` into Xcode. In your target's **General** tab, open **Frameworks, Libraries, and Embedded Content** and set it to **Embed & Sign**.
+  </Step>
+  <Step title="Update Info.plist">
+    Video ads can load assets over HTTP, because VAST responses may contain third-party URLs that still use it. Add this key.
+
+    ```xml Info.plist
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
     ```
-  </Tab>
-  <Tab title="CocoaPods">
-    ```ruby Podfile
-    pod 'AdPlayX', :git => 'https://github.com/gameplay-ad/ios-sdk.git', :tag => '1.0.0'
-    ```
 
-    Then run `pod install`.
-  </Tab>
-  <Tab title="Manual">
-    Download `AdPlayX.xcframework` from the repository's Releases. Drag it into Xcode, open your target's **General** tab, and set it to **Embed & Sign** under **Frameworks, Libraries, and Embedded Content**.
-  </Tab>
-</Tabs>
-
-<Warning>
-  The SDK repository README still contains placeholder URLs. Confirm the repository access and the release tag with your AdPlayX contact before you rely on these.
-</Warning>
+    For attribution and tracking keys, see [Privacy and consent](/ios/privacy).
+  </Step>
+</Steps>
 
 ## Integrate
 
 <Steps>
   <Step title="Initialize the SDK">
-    Initialization is asynchronous.
+    Initialize once, as early as you can. In Swift, initialization is asynchronous and fetches your app's server configuration. Set the delegate first.
 
     <CodeGroup>
     ```swift Swift
@@ -57,18 +54,18 @@ The SDK links these system frameworks for you: Foundation, UIKit, AVKit, AVFound
 
     let config = AdSDKConfig(
         appToken: "YOUR_APP_TOKEN",
-        testMode: true   // use test ads while you build
+        testMode: true   // test ads while you build
     )
 
-    AdPlayX.shared.delegate = self
+    AdPlayXSDK.shared.delegate = self
 
     Task {
-        let result = await AdPlayX.shared.initialize(config: config)
+        let result = await AdPlayXSDK.shared.initialize(config: config)
         switch result {
         case .success:
             print("SDK initialized")
         case .failure(let error):
-            print("Initialization failed: \(error)")
+            print("Initialization failed: \(error.localizedDescription)")
         }
     }
     ```
@@ -76,62 +73,47 @@ The SDK links these system frameworks for you: Foundation, UIKit, AVKit, AVFound
     ```objc Objective-C
     #import <AdPlayX/AdPlayX-Swift.h>
 
-    [AdPlayX shared].delegate = self;
+    [AdPlayXSDK shared].delegate = self;
 
-    [[AdPlayX shared] initializeWithAppToken:@"YOUR_APP_TOKEN"
-                                skipBehavior:1  // 0 ignore skip, 1 skip without reward, 2 skip with reward
-                            skipAfterSeconds:5.0
-                              requestTimeout:15.0
-                      allowSDKWindowFallback:NO];
+    [[AdPlayXSDK shared] initializeWithAppToken:@"YOUR_APP_TOKEN"
+                                   skipBehavior:1   // 0 ignore skip, 1 skip without reward, 2 skip with reward
+                               skipAfterSeconds:5.0
+                                 requestTimeout:15.0
+                         allowSDKWindowFallback:NO
+                                       testMode:YES];
     ```
     </CodeGroup>
 
     <Warning>
-      Set `testMode` to `false` before you release your app.
+      Set `testMode` to `false` (`NO` in Objective-C) before you release your app.
     </Warning>
   </Step>
 
-  <Step title="Present the ad">
-    <CodeGroup>
-    ```swift Swift
-    AdPlayX.shared.presentAd(from: viewController, userId: "user123") { result in
-        switch result {
-        case .success(let reward):
-            print("User earned \(reward.amount) \(reward.type)")
-            // Grant the reward to the user
-        case .failure(let error):
-            print("Ad error: \(error)")
-        }
-    }
-    ```
-
-    ```objc Objective-C
-    [[AdPlayX shared] presentAdFrom:self
-                             userId:@"user123"
-                         completion:^(Reward *reward, NSError *error) {
-        if (reward) {
-            NSLog(@"User earned: %ld %@", (long)reward.amount, reward.type);
-        }
-    }];
-    ```
-    </CodeGroup>
-  </Step>
-
   <Step title="Implement the delegate">
+    All methods are optional. The SDK preloads an ad after initialization and keeps it fresh.
+
     <CodeGroup>
     ```swift Swift
-    extension YourViewController: AdSDKDelegate {
+    extension GameViewController: AdSDKDelegate {
         func rewardedAdDidLoad() {
-            // Ad loaded and ready
+            // An ad is ready. Enable your "Watch ad" button.
         }
 
-        func rewardedAdDidComplete() {
-            // Ad completed, reward earned
+        func rewardedAdDidFailToLoad(error: NSError) {
+            print("Ad failed to load: \(error.localizedDescription)")
         }
+
+        func rewardedAdDidStart() { }
+
+        func rewardedAdDidReachQuartile(quartile: Int) {
+            // 1 = 25%, 2 = 50%, 3 = 75%, 4 = 100%
+        }
+
+        func rewardedAdDidComplete() { }
 
         func rewardedAdDidClose(rewarded: Bool, reward: Reward) {
             if rewarded {
-                grantReward(reward)
+                grantReward(amount: reward.amount, type: reward.type)
             }
         }
     }
@@ -139,7 +121,11 @@ The SDK links these system frameworks for you: Foundation, UIKit, AVKit, AVFound
 
     ```objc Objective-C
     - (void)rewardedAdDidLoad {
-        NSLog(@"Ad loaded and ready");
+        // An ad is ready.
+    }
+
+    - (void)rewardedAdDidFailToLoadWithError:(NSError *)error {
+        NSLog(@"Ad failed to load: %@", error.localizedDescription);
     }
 
     - (void)rewardedAdDidCloseWithRewarded:(BOOL)rewarded reward:(Reward *)reward {
@@ -150,24 +136,84 @@ The SDK links these system frameworks for you: Foundation, UIKit, AVKit, AVFound
     ```
     </CodeGroup>
   </Step>
+
+  <Step title="Present the ad">
+    Check readiness, then present from a view controller.
+
+    <CodeGroup>
+    ```swift Swift
+    func showRewardedAd(from viewController: UIViewController) {
+        guard AdPlayXSDK.shared.isReady() else { return }
+
+        AdPlayXSDK.shared.presentAd(from: viewController) { result in
+            switch result {
+            case .success(let reward):
+                print("Earned \(reward.amount) \(reward.type)")
+            case .failure(let error):
+                print("Ad error: \(error.localizedDescription)")
+            }
+        }
+    }
+    ```
+
+    ```objc Objective-C
+    if ([[AdPlayXSDK shared] hasCachedAd]) {
+        [[AdPlayXSDK shared] presentAdFromViewController:self
+                                              completion:^(BOOL rewarded, Reward *reward) {
+            if (rewarded) {
+                NSLog(@"Earned %ld %@", (long)reward.amount, reward.type);
+            }
+        }];
+    }
+    ```
+    </CodeGroup>
+
+    <Check>
+      Call `getCachedReward()` to show "Earn 25 coins" on your button before the player taps it.
+    </Check>
+  </Step>
 </Steps>
 
-## What the SDK supports
+## Placements
 
-- VAST 2.0, 3.0, 4.0, 4.1 and 4.2
-- MRAID 2.0 and 3.0 interactive ads
-- GDPR, CCPA, COPPA and App Tracking Transparency
-- SKAdNetwork 4.0 and later, and AdAttributionKit
-- Custom end cards
-- Optional OMID viewability. The SDK doesn't bundle OMID. Add it to your project and the SDK uses it automatically.
+A placement identifies where in your app an ad slot lives. Every method that shows or checks an ad takes an optional `placementId`, and it defaults to `1`.
+
+```swift
+AdPlayXSDK.shared.presentAd(from: viewController, placementId: 101) { result in
+    // ...
+}
+```
+
+A `placementId` of `0` or less returns an `invalidPlacement` error.
+
+## Use the built-in button
+
+`WatchAdButton` is a Swift-only component. It updates itself as ads load, fail or become ready, so you don't manage that state.
+
+```swift
+let configuration = WatchAdButtonConfiguration(
+    style: .primary,
+    size: .large,
+    readyTitle: "Watch Ad & Earn Coins",
+    loadingTitle: "Loading Ad...",
+    notReadyTitle: "No Ads Available",
+    showRewardAmount: true
+)
+
+let button = AdPlayXSDK.shared.addWatchAdButton(
+    from: self,
+    position: .bottomCenter(bottomOffset: 50),
+    configuration: configuration
+)
+```
 
 ## Next steps
 
 <Columns cols={2}>
   <Card title="Privacy and consent" icon="shield-check" href="/ios/privacy">
-    ATT, Info.plist keys and SKAdNetwork.
+    GDPR, CCPA, COPPA, ATT and SKAdNetwork.
   </Card>
   <Card title="API reference" icon="book" href="/ios/api-reference">
-    Configuration, delegate and reward types.
+    Configuration, delegate, errors and rewards.
   </Card>
 </Columns>

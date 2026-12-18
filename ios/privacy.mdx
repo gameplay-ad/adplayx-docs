@@ -1,38 +1,87 @@
 ---
 title: "Privacy and consent"
-description: "Request ATT permission, configure SKAdNetwork and use test mode on iOS."
+description: "Send GDPR, CCPA and COPPA signals, handle ATT and configure SKAdNetwork on iOS."
 ---
+
+Set these before you present the first ad. The SDK reads ATT status and never asks for any permission itself. Your app owns the prompts.
 
 ## App Tracking Transparency
 
-Request tracking permission (iOS 14.5 and later) before you initialize the SDK, then initialize once the user responds.
+Request permission yourself, at a moment that makes sense in your app. The SDK picks up the result and includes the IDFA when the user allows it.
 
 ```swift
 import AppTrackingTransparency
 
 ATTrackingManager.requestTrackingAuthorization { status in
-    // Initialize AdPlayX here, after the user responds.
+    // The SDK adapts to the user's choice.
 }
 ```
-
-Add a usage description to `Info.plist`.
 
 ```xml Info.plist
 <key>NSUserTrackingUsageDescription</key>
 <string>This identifier will be used to deliver personalized ads to you.</string>
 ```
 
+## GDPR
+
+```swift
+AdPlayXSDK.setGDPRApplicable(true)
+AdPlayXSDK.setGDPRConsentString("<IAB TCF v2 string>")   // from your CMP
+
+AdPlayXSDK.clearGDPRApplicableOverride()                 // back to automatic detection
+```
+
+## CCPA
+
+```swift
+AdPlayXSDK.setCCPAApplicable(true)
+AdPlayXSDK.setCCPAConsentString("1YNN")                  // IAB US Privacy string
+
+AdPlayXSDK.clearCCPAApplicableOverride()
+```
+
+## COPPA
+
+COPPA is a flag with no consent string. The SDK sends it with your ad requests, and the ad server enforces it. Enable it for child-directed apps or for users you know are under 13.
+
+```swift
+AdPlayXSDK.setCOPPAApplicable(true)
+AdPlayXSDK.clearCOPPAApplicableOverride()
+```
+
+To clear every privacy override at once, such as on logout, call `AdPlayXSDK.resetConsentOverrides()`.
+
+## User data (optional)
+
+```swift
+AdPlayXSDK.setGender(.FEMALE)
+AdPlayXSDK.setAgeGroup(.BETWEEN_25_34)
+AdPlayXSDK.setAge("29")
+AdPlayXSDK.setUserGeoLocation(latitude: 37.7749, longitude: -122.4194)
+AdPlayXSDK.clearUserGeoLocation()
+```
+
 ## SKAdNetwork
 
-Add your ad network IDs to `Info.plist`.
+The SDK reads SKAdNetwork IDs from your `Info.plist` and ships with a default list of major ad networks. Add the IDs you want.
 
 ```xml Info.plist
 <key>SKAdNetworkItems</key>
 <array>
-    <!-- Add your ad network SKAdNetwork IDs -->
+    <dict>
+        <key>SKAdNetworkIdentifier</key>
+        <string>cstr6suwn9.skadnetwork</string>
+    </dict>
+    <!-- Add more SKAdNetwork IDs as needed -->
 </array>
 ```
 
+Pass `customSKAdNetworkIDs` in `AdSDKConfig` to override the default list.
+
+## Open Measurement (OMID)
+
+The SDK supports OMID viewability, but doesn't bundle the OMID framework. Add it to your project and the SDK uses it. Without it, the SDK skips OMID with no error.
+
 ## Test mode
 
-Set `testMode: true` in `AdSDKConfig` to get test ads. Turn it off before release.
+Set `testMode: true` in `AdSDKConfig` to request test ads that aren't billable. Turn it off before release.
