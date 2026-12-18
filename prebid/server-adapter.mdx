@@ -67,34 +67,71 @@ In the request that reaches the exchange, the bidder object arrives as `imp.ext.
 - VAST modification is allowed, so the exchange can add its tracking beacons. See [VAST tracking](/openrtb/vast-tracking).
 - Privacy signals in your request, such as GDPR, CCPA and COPPA, pass through. See [Bid request](/openrtb/bid-request).
 
-## Calling Prebid Server from your app
+## How a publisher integrates through Prebid
 
-Your app or ad server calls your own Prebid Server, which then calls AdPlayX. Nothing changes on the app side.
+If you monetize in-app through Prebid, AdPlayX is one more bidder in the auction your Prebid Server already runs.
 
-<Tabs>
-  <Tab title="Prebid Mobile SDK">
-    Add `adplayx` as a bidder in the stored request your app uses, with the params above.
-  </Tab>
-  <Tab title="Direct OpenRTB request">
-    Include the bidder object in `imp[].ext.prebid.bidder`:
+<Steps>
+  <Step title="Your app asks Prebid Server for bids">
+    Your app uses the Prebid Mobile SDK, or any client that sends OpenRTB, to call your Prebid Server. Each ad unit points at a stored request or config ID on your server.
+  </Step>
+  <Step title="Prebid Server calls AdPlayX">
+    Your server fans the request out to every bidder in the stored request, including `adplayx`. It sends AdPlayX one OpenRTB request for each impression.
+  </Step>
+  <Step title="AdPlayX returns a bid">
+    The exchange answers with a bid and a VAST creative, or with no bid. Prebid Server adds the bid to its auction.
+  </Step>
+  <Step title="Your ad server and app render the winner">
+    If AdPlayX wins the Prebid auction, your app renders the VAST video the way it renders any other Prebid bid.
+  </Step>
+</Steps>
 
-    ```json
+### What you set up
+
+<Steps>
+  <Step title="On AdPlayX">
+    Ask [monetize@adplayx.com](mailto:monetize@adplayx.com) for your `apptoken`. The token is tied to your app's bundle ID, so register each app you want to monetize.
+  </Step>
+  <Step title="On your Prebid Server">
+    Enable the `adplayx` bidder, as shown above.
+  </Step>
+  <Step title="In your stored requests">
+    Add `adplayx` to the stored request for each ad slot, with the token and a placement ID. Use one stored request for each ad slot, and mark rewarded slots with `rwdd`.
+
+    ```json Stored request for a rewarded video slot
     {
       "imp": [{
-        "id": "1",
-        "video": { "mimes": ["video/mp4"], "protocols": [2, 3, 5, 6] },
+        "id": "rewarded-1",
+        "instl": 1,
+        "rwdd": 1,
+        "video": {
+          "mimes": ["video/mp4"],
+          "protocols": [2, 3, 5, 6],
+          "minduration": 5,
+          "maxduration": 30
+        },
         "ext": {
           "prebid": {
             "bidder": {
-              "adplayx": { "apptoken": "YOUR_APP_TOKEN", "placementid": "42" }
+              "adplayx": {
+                "apptoken": "YOUR_APP_TOKEN",
+                "placementid": "42"
+              }
             }
           }
         }
       }]
     }
     ```
-  </Tab>
-</Tabs>
+  </Step>
+  <Step title="In your app">
+    Point your Prebid ad unit at that stored request ID. Your app's bundle ID must match the one registered with AdPlayX.
+  </Step>
+</Steps>
+
+<Info>
+  Prebid Server forwards the app and device details from your request, so the exchange sees the same bundle ID, device and privacy signals your app sent. See [Bid request](/openrtb/bid-request) for the fields AdPlayX reads.
+</Info>
 
 ## Prefer to connect directly?
 
