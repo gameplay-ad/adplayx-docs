@@ -97,14 +97,3 @@ The AdPlayX adapter serves rewarded video and interstitial video ads in a MAX wa
 </Tabs>
 
 Unlike AdMob, MAX gets the reward amount and type from AdPlayX.
-
-## Test your setup
-
-<Steps>
-  <Step title="Use test mode">
-    Test traffic isn't billable. On Android, call `AdPlayXSDK.setAdRequestWithTestFlag(1)` before the first load. The iOS adapter starts the SDK with its default settings and doesn't turn on test mode, so ask [monetize@adplayx.com](mailto:monetize@adplayx.com) for a test app token.
-  </Step>
-  <Step title="Show a test ad from AdPlayX">
-    Use the MAX Mediation Debugger to check that the AdPlayX network is detected, then load and show a rewarded and an interstitial ad.
-  </Step>
-</Steps>

@@ -62,10 +62,6 @@ The SDK ships as a single AAR file.
   </Step>
 </Steps>
 
-<Note>
-  A Maven Central artifact isn't published yet. Use the AAR for now.
-</Note>
-
 ## Integrate
 
 <Steps>
@@ -187,9 +183,9 @@ The SDK ships as a single AAR file.
     })
     ```
 
-    <Warning>
+    <Note>
       This callback can fire more than once per ad view, once per milestone the player reaches. Each call carries the running total for that view, not an extra amount. Set the user's reward to the latest total, don't add each call.
-    </Warning>
+    </Note>
   </Step>
 </Steps>
 

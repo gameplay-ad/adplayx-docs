@@ -104,17 +104,3 @@ The reward amount and type come from the reward set on your AdMob ad unit, not f
     | `presentAd` fails | `didFailToPresentWithError` |
   </Tab>
 </Tabs>
-
-## Test your setup
-
-<Steps>
-  <Step title="Use test mode">
-    Test traffic isn't billable. On Android, call `AdPlayXSDK.setAdRequestWithTestFlag(1)` before the first load. The iOS adapter starts the SDK with its default settings and doesn't turn on test mode, so ask [monetize@adplayx.com](mailto:monetize@adplayx.com) for a test app token.
-  </Step>
-  <Step title="Load one ad of each format">
-    Trigger a rewarded load and an interstitial load through AdMob, and check the logs for the AdPlayX load and the AdMob success callback.
-  </Step>
-  <Step title="Show it">
-    On Android, pass an `Activity` to AdMob's `show`. Confirm the reward fires once, just before the ad closes.
-  </Step>
-</Steps>
