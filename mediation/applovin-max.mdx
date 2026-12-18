@@ -1,0 +1,110 @@
+---
+title: "AppLovin MAX"
+description: "Add AdPlayX as a custom network in a MAX waterfall on Android and iOS."
+---
+
+The AdPlayX adapter serves rewarded video and interstitial video ads in a MAX waterfall. It doesn't support in-app bidding.
+
+## Add the adapter to your app
+
+<Tabs>
+  <Tab title="Android">
+    Your app needs the AdPlayX SDK, the AppLovin MAX SDK and the adapter module.
+
+    ```groovy build.gradle
+    dependencies {
+        // AdPlayX SDK: see the Android integration guide
+        implementation files('libs/ads-sdk-fat-1.0.0.aar')
+
+        implementation 'com.applovin:applovin-sdk:<your version>'
+
+        // AdPlayX MAX adapter
+        implementation project(':mediation-adapters:max')
+    }
+    ```
+
+    The adapter class is `com.applovin.mediation.adapters.AdPlayXMediationAdapter`. It sits in the `com.applovin.mediation.adapters` package because MAX requires that.
+  </Tab>
+  <Tab title="iOS">
+    Your app needs `AdPlayX`, `AppLovinSDK` 12 or later, and the adapter.
+
+    Add the adapter's Swift files to your app target:
+
+    ```text
+    MediationAdapters/Max/Sources/*.swift
+    ```
+
+    Or use the `AdPlayXMaxAdapter` pod, which depends on `AdPlayX` and `AppLovinSDK` 12 or later.
+
+    The adapter class is `ALAdPlayXMediationAdapter`.
+  </Tab>
+</Tabs>
+
+## Set up the custom network in MAX
+
+<Steps>
+  <Step title="Add a custom network">
+    In the MAX dashboard, go to **Mediation**, then **Manage**, then **Networks**. Click **Click here to add a Custom Network** and choose **Custom SDK**.
+  </Step>
+  <Step title="Fill in the adapter class and parameters">
+    <Tabs>
+      <Tab title="Android">
+        | Field | Value |
+        |---|---|
+        | Android adapter class | `com.applovin.mediation.adapters.AdPlayXMediationAdapter` |
+        | Custom Parameters (network level, JSON) | `{"app_token":"YOUR_APP_TOKEN"}` |
+      </Tab>
+      <Tab title="iOS">
+        | Field | Value |
+        |---|---|
+        | iOS adapter class | `ALAdPlayXMediationAdapter` |
+        | Custom Parameters (network level, JSON) | `{"app_token":"YOUR_APP_TOKEN"}` |
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Add the network to your ad units">
+    Open each rewarded or interstitial ad unit and add AdPlayX to its waterfall with your CPM floor. In the **Placement ID** field, enter the AdPlayX [placement ID](/rewarded-placement#placement-ids), such as `101`. Leave it blank to use `1`.
+  </Step>
+</Steps>
+
+<Note>
+  On iOS, MAX finds the class by its exact Objective-C name, `ALAdPlayXMediationAdapter`. If MAX can't find it, check that the adapter file is compiled into your app target and that the linker doesn't strip it.
+</Note>
+
+## How events map
+
+<Tabs>
+  <Tab title="Android">
+    | AdPlayX | MAX |
+    |---|---|
+    | Load succeeds | `onInterstitialAdLoaded` or `onRewardedAdLoaded` |
+    | Load finds no ad | Load fails, `MaxAdapterError.NO_FILL` |
+    | Ad starts | `…Displayed`, and `onRewardedAdVideoStarted` |
+    | Ad completes | `onRewardedAdVideoCompleted` |
+    | Ad closes with a reward | one `onUserRewarded`, then `…Hidden` |
+    | Show finds no ad | `…DisplayFailed` |
+  </Tab>
+  <Tab title="iOS">
+    | AdPlayX | MAX |
+    |---|---|
+    | Preload succeeds | `didLoadInterstitialAd` or `didLoadRewardedAd` |
+    | Preload not ready or server error | Load fails, `noFill` |
+    | `rewardedAdDidStart` | `didDisplay…`, and `didStartRewardedAdVideo` |
+    | `rewardedAdDidComplete` | `didCompleteRewardedAdVideo` |
+    | `rewardedAdDidClose(rewarded: true)` | one `didReward(userWith:)` with AdPlayX's final amount and type, then `didHide…` |
+    | `presentAd` fails | `didFailToDisplay…` |
+  </Tab>
+</Tabs>
+
+Unlike AdMob, MAX gets the reward amount and type from AdPlayX.
+
+## Test your setup
+
+<Steps>
+  <Step title="Use test mode">
+    Test traffic isn't billable. On Android, call `AdPlayXSDK.setAdRequestWithTestFlag(1)` before the first load. The iOS adapter starts the SDK with its default settings and doesn't turn on test mode, so ask [monetize@adplayx.com](mailto:monetize@adplayx.com) for a test app token.
+  </Step>
+  <Step title="Show a test ad from AdPlayX">
+    Use the MAX Mediation Debugger to check that the AdPlayX network is detected, then load and show a rewarded and an interstitial ad.
+  </Step>
+</Steps>

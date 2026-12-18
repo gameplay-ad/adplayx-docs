@@ -1,0 +1,66 @@
+---
+title: "Mediation adapters"
+description: "Serve AdPlayX rewarded and interstitial video through AdMob, Google Ad Manager and AppLovin MAX."
+---
+
+If you already mediate with Google or AppLovin, you can add AdPlayX as an ad source. The adapters wrap the public AdPlayX SDK, so you keep your current mediation setup.
+
+## Supported networks
+
+| Network | Android | iOS | Formats |
+|---|---|---|---|
+| [Google AdMob](/mediation/admob) | Yes | Yes | Rewarded video, interstitial video |
+| [Google Ad Manager](/mediation/google-ad-manager) | Yes | Yes | Rewarded video, interstitial video |
+| [AppLovin MAX](/mediation/applovin-max) | Yes (waterfall) | Yes (waterfall) | Rewarded video, interstitial video |
+
+<Info>
+  MAX support is waterfall only. There is no in-app bidding token.
+</Info>
+
+## How it works
+
+<Steps>
+  <Step title="Add the AdPlayX SDK and the adapter">
+    Your app includes the [Android SDK](/android/integration) or [iOS SDK](/ios/integration), the mediation network's SDK, and the AdPlayX adapter.
+  </Step>
+  <Step title="Add AdPlayX as an ad source">
+    In the network's dashboard, add a custom ad source that points at the adapter class. You pass your app token and, optionally, a placement ID.
+  </Step>
+  <Step title="The adapter does the rest">
+    The adapter initializes the AdPlayX SDK once, loads an ad when the network asks for one, and reports load, show, reward and close events back to the network.
+  </Step>
+</Steps>
+
+You don't need to call `initialize` on the AdPlayX SDK yourself.
+
+## Adapter parameters
+
+Every network takes the same two values.
+
+| Parameter | Required | Description |
+|---|---|---|
+| `app_token` | Required | The app token AdPlayX issued for your app. |
+| `placement_id` | Optional | The AdPlayX [placement ID](/rewarded-placement#placement-ids). Defaults to `1`, and must be greater than 0. |
+
+For AdMob and Ad Manager, send them as JSON in the ad source's **Parameter** field.
+
+```json Parameter
+{"app_token":"YOUR_APP_TOKEN","placement_id":101}
+```
+
+A bare token string such as `YOUR_APP_TOKEN` also works for AdMob and Ad Manager. MAX takes the token as network-level JSON and the placement ID per ad unit. See [AppLovin MAX](/mediation/applovin-max).
+
+## Known limits
+
+- **One ad at a time.** The SDK has a single lifecycle listener and reward listener. The adapter takes them while a mediated ad is showing and releases them when it closes. Don't rely on your own listeners during that time.
+- **No click event.** The SDK doesn't expose one yet, so the adapters don't report clicks to the network.
+- **One reward event.** The SDK pays rewards per milestone with a running total. The adapter reports the final total once, just before the ad closes.
+- **Privacy signals aren't forwarded.** Set GDPR, CCPA and COPPA through the AdPlayX SDK before the first load. See [Android](/android/privacy) and [iOS](/ios/privacy).
+
+<Warning>
+  The adapters are provided as source. Build and test them against the version of the Google Mobile Ads or AppLovin SDK you use before you release.
+</Warning>
+
+## Get the adapters
+
+Ask your AdPlayX contact at [monetize@adplayx.com](mailto:monetize@adplayx.com) for the adapter source for your platform and network.

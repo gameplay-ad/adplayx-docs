@@ -5,9 +5,9 @@
   "name": "AdPlayX Docs",
   "description": "Integrate the AdPlayX exchange and rewarded SDK for in-app video.",
   "colors": {
-    "primary": "#6C47FF",
+    "primary": "#4F46E5",
     "light": "#8B6CFF",
-    "dark": "#4F46E5"
+    "dark": "#6C47FF"
   },
   "favicon": "/favicon.png",
   "logo": {
@@ -79,6 +79,20 @@
         ]
       },
       {
+        "tab": "Mediation",
+        "groups": [
+          {
+            "group": "Mediation adapters",
+            "pages": [
+              "mediation/overview",
+              "mediation/admob",
+              "mediation/google-ad-manager",
+              "mediation/applovin-max"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Prebid",
         "groups": [
           {
@@ -128,5 +142,32 @@
     "socials": {
       "website": "https://www.adplayx.com"
     }
+  },
+  "fonts": {
+    "heading": {
+      "family": "Space Grotesk",
+      "weight": 600
+    },
+    "body": {
+      "family": "Inter"
+    }
+  },
+  "background": {
+    "decoration": "gradient",
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#0B1020"
+    }
+  },
+  "appearance": {
+    "default": "light",
+    "strict": false
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": "dark"
+  },
+  "icons": {
+    "library": "lucide"
   }
 }

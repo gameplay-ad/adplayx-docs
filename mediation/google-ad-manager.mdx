@@ -1,0 +1,56 @@
+---
+title: "Google Ad Manager"
+description: "Add AdPlayX as a custom event in a Google Ad Manager yield group on Android and iOS."
+---
+
+Google Ad Manager uses the same adapter as [AdMob](/mediation/admob). You don't change any code. You create a yield group with a custom event as the demand source.
+
+## Add the adapter to your app
+
+Follow [Add the adapter to your app](/mediation/admob#add-the-adapter-to-your-app) on the AdMob page. The Google Mobile Ads SDK serves both AdMob and Ad Manager.
+
+## Set up the yield group in Ad Manager
+
+<Steps>
+  <Step title="Create a yield group">
+    In Ad Manager, go to **Delivery**, then **Yield groups**, and create a yield group for your rewarded or interstitial ad unit. Create one for each format.
+  </Step>
+  <Step title="Add a custom event as the demand source">
+    Add a yield partner and choose **Custom event** as the demand source.
+  </Step>
+  <Step title="Fill in the class name and parameter">
+    <Tabs>
+      <Tab title="Android">
+        | Field | Value |
+        |---|---|
+        | Class name | `com.adplayx.sdk.admob.AdPlayXMediationAdapter` |
+        | Parameter | `{"app_token":"YOUR_APP_TOKEN","placement_id":101}` |
+      </Tab>
+      <Tab title="iOS">
+        | Field | Value |
+        |---|---|
+        | Class name | `AdPlayXMediationAdapter` |
+        | Parameter | `{"app_token":"YOUR_APP_TOKEN","placement_id":101}` |
+
+        If Ad Manager can't find the class, use the module-qualified name, `<YourAppModule>.AdPlayXMediationAdapter`.
+      </Tab>
+    </Tabs>
+
+    `placement_id` is optional. See [Adapter parameters](/mediation/overview#adapter-parameters).
+  </Step>
+  <Step title="Set the CPM and save">
+    Set the default CPM for AdPlayX in the yield group, then save it.
+  </Step>
+</Steps>
+
+## Rewards
+
+The reward amount and type come from the rewarded ad unit in Ad Manager, not from AdPlayX.
+
+<Warning>
+  Ad Manager is expected to pass the **Parameter** value to the adapter the same way AdMob does, but test this first. Load one rewarded ad in Ad Manager and confirm in the logs that the adapter received your app token. If it didn't, contact [monetize@adplayx.com](mailto:monetize@adplayx.com).
+</Warning>
+
+## How events map
+
+The events map the same way as on AdMob. See [How events map](/mediation/admob#how-events-map).

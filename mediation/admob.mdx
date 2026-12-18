@@ -1,0 +1,120 @@
+---
+title: "Google AdMob"
+description: "Add AdPlayX as a custom ad source in AdMob mediation on Android and iOS."
+---
+
+The AdPlayX adapter serves rewarded video and interstitial video ads through AdMob mediation.
+
+## Add the adapter to your app
+
+<Tabs>
+  <Tab title="Android">
+    Your app needs the AdPlayX SDK, the Google Mobile Ads SDK and the adapter module.
+
+    ```groovy build.gradle
+    dependencies {
+        // AdPlayX SDK: see the Android integration guide
+        implementation files('libs/ads-sdk-fat-1.0.0.aar')
+
+        implementation 'com.google.android.gms:play-services-ads:<your version>'
+
+        // AdPlayX AdMob adapter
+        implementation project(':mediation-adapters:admob')
+    }
+    ```
+
+    The adapter class is `com.adplayx.sdk.admob.AdPlayXMediationAdapter`.
+  </Tab>
+  <Tab title="iOS">
+    Your app needs `AdPlayX`, `Google-Mobile-Ads-SDK` 11 or later, and the adapter.
+
+    Add the adapter's Swift files to your app target:
+
+    ```text
+    MediationAdapters/AdMob/Sources/*.swift
+    ```
+
+    Or use the `AdPlayXAdMobAdapter` pod, which depends on `AdPlayX` and `Google-Mobile-Ads-SDK` 11 or later.
+
+    The adapter class is `AdPlayXMediationAdapter`.
+  </Tab>
+</Tabs>
+
+## Set up the ad source in AdMob
+
+<Steps>
+  <Step title="Open a mediation group">
+    In AdMob, go to **Mediation**, then **Mediation groups**. Create a group or open an existing one for your rewarded or interstitial ad unit.
+  </Step>
+  <Step title="Add a custom event">
+    Click **Add ad source**, then **Add custom event**. Add one custom event for each ad unit and format.
+  </Step>
+  <Step title="Fill in the class name and parameter">
+    <Tabs>
+      <Tab title="Android">
+        | Field | Value |
+        |---|---|
+        | Class name | `com.adplayx.sdk.admob.AdPlayXMediationAdapter` |
+        | Parameter | `{"app_token":"YOUR_APP_TOKEN","placement_id":101}` |
+      </Tab>
+      <Tab title="iOS">
+        | Field | Value |
+        |---|---|
+        | Class name | `AdPlayXMediationAdapter` |
+        | Parameter | `{"app_token":"YOUR_APP_TOKEN","placement_id":101}` |
+
+        If AdMob can't find the class, use the module-qualified name, `<YourAppModule>.AdPlayXMediationAdapter`.
+      </Tab>
+    </Tabs>
+
+    `placement_id` is optional. See [Adapter parameters](/mediation/overview#adapter-parameters).
+  </Step>
+  <Step title="Set the eCPM and save">
+    Enter the eCPM you want AdMob to assume for AdPlayX, then save the group.
+  </Step>
+</Steps>
+
+Use a rewarded or an interstitial ad unit. The same class name serves both formats.
+
+## Rewards
+
+The reward amount and type come from the reward set on your AdMob ad unit, not from AdPlayX. On iOS, AdMob's reward callback carries no amount at all.
+
+## How events map
+
+<Tabs>
+  <Tab title="Android">
+    | AdPlayX | AdMob |
+    |---|---|
+    | Load succeeds | `onSuccess` |
+    | Load finds no ad | `onFailure`, code `3` (no fill) |
+    | Ad starts | `onAdOpened`, impression, `onVideoStart` (rewarded) |
+    | Ad completes | `onVideoComplete` (rewarded) |
+    | Ad closes with a reward | one `onUserEarnedReward` (rewarded), then `onAdClosed` |
+    | Show finds no ad | `onAdFailedToShow` |
+  </Tab>
+  <Tab title="iOS">
+    | AdPlayX | AdMob |
+    |---|---|
+    | Preload succeeds | Load completes with the ad |
+    | Preload not ready or server error | Load fails, code `3` (no fill) |
+    | `rewardedAdDidStart` | Will and did present, impression, `didStartVideo` (rewarded) |
+    | `rewardedAdDidComplete` | `didEndVideo` (rewarded) |
+    | `rewardedAdDidClose(rewarded: true)` | `didRewardUser` (rewarded), then will and did dismiss |
+    | `presentAd` fails | `didFailToPresentWithError` |
+  </Tab>
+</Tabs>
+
+## Test your setup
+
+<Steps>
+  <Step title="Use test mode">
+    Test traffic isn't billable. On Android, call `AdPlayXSDK.setAdRequestWithTestFlag(1)` before the first load. The iOS adapter starts the SDK with its default settings and doesn't turn on test mode, so ask [monetize@adplayx.com](mailto:monetize@adplayx.com) for a test app token.
+  </Step>
+  <Step title="Load one ad of each format">
+    Trigger a rewarded load and an interstitial load through AdMob, and check the logs for the AdPlayX load and the AdMob success callback.
+  </Step>
+  <Step title="Show it">
+    On Android, pass an `Activity` to AdMob's `show`. Confirm the reward fires once, just before the ad closes.
+  </Step>
+</Steps>

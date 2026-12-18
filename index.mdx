@@ -1,9 +1,17 @@
 ---
-title: "AdPlayX documentation"
+title: "Integrate with AdPlayX"
 description: "Integrate with AdPlayX for in-app video using the Android SDK, iOS SDK, OpenRTB 2.6 or Prebid Server."
 ---
 
-Connect to the AdPlayX exchange for in-app video. Publishers, SSPs and ad networks send supply with the SDK, OpenRTB 2.6 or Prebid Server, and DSPs bid over OpenRTB 2.6. The SDKs also add the rewarded placement.
+<div className="apx-hero">
+  <div className="apx-eyebrow">Developer docs</div>
+  <div className="apx-tagline"><span className="apx-grad">In-app video, connected.</span></div>
+  <p>Connect to the AdPlayX exchange for in-app video with the Android SDK, iOS SDK, OpenRTB 2.6, Prebid Server or a mediation adapter. The SDKs also add the rewarded placement.</p>
+  <div className="apx-actions">
+    <a className="apx-btn apx-btn-primary" href="/choose-your-integration">Choose your integration</a>
+    <a className="apx-btn apx-btn-ghost" href="/openrtb/overview">OpenRTB 2.6</a>
+  </div>
+</div>
 
 ## Choose your integration
 
@@ -18,6 +26,10 @@ Connect to the AdPlayX exchange for in-app video. Publishers, SSPs and ad networ
     Connect an SSP, ad network or DSP to the exchange.
   </Card>
 </Columns>
+
+<Card title="Mediation adapters" icon="shuffle" href="/mediation/overview" horizontal>
+  Mediate with AdMob, Google Ad Manager or AppLovin MAX? Add AdPlayX as an ad source.
+</Card>
 
 <Card title="Prebid Server adapter" icon="layer-group" href="/prebid/server-adapter" horizontal>
   Already running Prebid Server? Add the `adplayx` bidder next to your existing bidders.
