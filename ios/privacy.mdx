@@ -1,11 +1,11 @@
 ---
 title: "Privacy and consent"
-description: "Send GDPR and CCPA signals, request ATT permission and configure SKAdNetwork on iOS."
+description: "Request ATT permission, configure SKAdNetwork and use test mode on iOS."
 ---
 
 ## App Tracking Transparency
 
-Ask for tracking permission before you initialize the SDK, then initialize once the user responds.
+Request tracking permission (iOS 14.5 and later) before you initialize the SDK, then initialize once the user responds.
 
 ```swift
 import AppTrackingTransparency
@@ -22,41 +22,17 @@ Add a usage description to `Info.plist`.
 <string>This identifier will be used to deliver personalized ads to you.</string>
 ```
 
-## GDPR
-
-```swift
-AdPlayX.setGDPRApplicable(true)
-AdPlayX.setGDPRConsentString("<IAB TCF v2 string>")   // from your CMP
-
-AdPlayX.clearGDPRApplicableOverride()                 // back to automatic detection
-```
-
-## CCPA
-
-```swift
-AdPlayX.setCCPAApplicable(true)
-AdPlayX.setCCPAConsentString("1YNN")                  // IAB US Privacy string
-
-AdPlayX.clearCCPAApplicableOverride()
-```
-
-To clear every override at once, call `AdPlayX.resetConsentOverrides()`.
-
 ## SKAdNetwork
 
-Add the network IDs you want to `Info.plist` under `SKAdNetworkItems`.
+Add your ad network IDs to `Info.plist`.
 
 ```xml Info.plist
 <key>SKAdNetworkItems</key>
 <array>
-    <dict>
-        <key>SKAdNetworkIdentifier</key>
-        <string>cstr6suwn9.skadnetwork</string>
-    </dict>
-    <!-- Add more SKAdNetwork IDs as needed -->
+    <!-- Add your ad network SKAdNetwork IDs -->
 </array>
 ```
 
 ## Test mode
 
-Set `testMode: true` in `AdSDKConfig` to request test ads. Test traffic is not billable.
+Set `testMode: true` in `AdSDKConfig` to get test ads. Turn it off before release.

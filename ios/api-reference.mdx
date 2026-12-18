@@ -1,92 +1,44 @@
 ---
 title: "iOS API reference"
-description: "AdPlayX, AdSDKConfig, AdSDKDelegate, Reward and AdError."
+description: "The AdPlayX initialization, presentation, delegate and reward APIs."
 ---
 
-## AdPlayX
+## Initialize
 
-```swift
-class AdPlayX {
-    static let shared: AdPlayX
-    weak var delegate: AdSDKDelegate?
-
-    func initialize(config: AdSDKConfig) async -> Result<Void, AdError>
-    func preload(userId: String?, silent: Bool) async throws -> AdManifest
-    func isReady() -> Bool
-    func getCachedReward() -> Reward?
-
-    func presentAd(from viewController: UIViewController?,
-                   userId: String?,
-                   completion: @escaping (Result<Reward, AdError>) -> Void)
-
-    func addWatchAdButton(to view: UIView?,
-                          from viewController: UIViewController,
-                          position: WatchAdButtonPosition?,
-                          configuration: WatchAdButtonConfiguration?) -> WatchAdButton
-
-    static func setGDPRApplicable(_ applicable: Bool)
-    static func clearGDPRApplicableOverride()
-    static func setGDPRConsentString(_ consentString: String?)
-    static func setCCPAApplicable(_ applicable: Bool)
-    static func clearCCPAApplicableOverride()
-    static func setCCPAConsentString(_ usPrivacyString: String?)
-    static func resetConsentOverrides()
-}
-```
-
-## AdSDKConfig
-
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `appToken` | String | Required | The token AdPlayX issued for your app. |
-| `testMode` | Bool | `false` | Requests test ads. |
-| `requestTimeout` | TimeInterval | `15.0` | Ad request timeout in seconds. |
-| `allowSDKWindowFallback` | Bool | `false` | Lets the SDK create its own window when you pass no view controller. Keep it off in native apps. |
-| `skipBehavior` | SkipBehavior | `.allowSkipNoReward` | How the SDK treats skippable ads. |
-| `wrapperDepthLimit` | Int | `5` | Maximum VAST wrapper depth. |
-| `wrapperTimeout` | TimeInterval | `10.0` | Timeout per VAST wrapper request. |
-| `customSKAdNetworkIDs` | [String]? | `nil` | Custom SKAdNetwork IDs. By default the SDK uses its own list. |
-| `omidEnabled` | Bool | `true` | Enables Open Measurement when the OMID framework is in your app. |
-| `defaultButtonConfiguration` | WatchAdButtonConfiguration? | `nil` | Default style for SDK-created buttons. |
-
-### SkipBehavior
-
-| Value | Behavior |
+| Item | Description |
 |---|---|
-| `.allowSkipNoReward` | The user can skip, and loses the reward. |
-| `.ignoreSkipOffset` | The ad is non-skippable. |
-| `.allowSkipWithReward` | The user can skip, and keeps the reward. |
+| `AdSDKConfig(appToken:testMode:)` | Configuration. `appToken` is the token AdPlayX issued for your app. `testMode` requests test ads. |
+| `AdPlayX.shared.initialize(config:)` | Async. Returns `.success` or `.failure(error)`. |
+| `AdPlayX.shared.delegate` | Receives ad lifecycle callbacks. |
+
+### Objective-C parameters
+
+| Parameter | Description |
+|---|---|
+| `appToken` | The token AdPlayX issued for your app. |
+| `skipBehavior` | `0` ignore skip, `1` skip without reward, `2` skip with reward. |
+| `skipAfterSeconds` | Seconds before the skip option appears. |
+| `requestTimeout` | Ad request timeout in seconds. |
+| `allowSDKWindowFallback` | Whether the SDK may create its own window when you give it no view controller. |
+
+## Present an ad
+
+| Platform | Signature |
+|---|---|
+| Swift | `presentAd(from: viewController, userId: "user123") { result in ... }`. The result is `.success(Reward)` or `.failure(error)`. |
+| Objective-C | `presentAdFrom:userId:completion:` with a `Reward *` and an `NSError *`. |
 
 ## AdSDKDelegate
 
-All methods are optional.
-
 | Method | Called when |
 |---|---|
-| `rewardedAdDidLoad()` | An ad loaded and is cached. |
-| `rewardedAdDidFailToLoad(error:)` | An ad failed to load. |
-| `rewardedAdDidStart()` | Playback started. |
-| `rewardedAdDidReachQuartile(quartile:)` | Playback reached 25%, 50%, 75% or 100% (`1` to `4`). |
-| `rewardedAdDidComplete()` | Playback completed. |
-| `rewardedAdDidClose(rewarded:reward:)` | The ad flow closed. `rewarded` is `true` when the user earned the reward. |
+| `rewardedAdDidLoad()` | An ad loaded and is ready. |
+| `rewardedAdDidComplete()` | The ad completed and the reward is earned. |
+| `rewardedAdDidClose(rewarded:reward:)` | The ad closed. `rewarded` is `true` when the user earned the reward. |
 
 ## Reward
 
-```swift
-class Reward: NSObject, Codable {
-    let type: String    // for example "coins"
-    let amount: Int     // for example 50
-}
-```
-
-## AdError
-
-```swift
-enum AdError: Error {
-    case notInitialized
-    case notReady
-    case networkError(String)
-    case serverError(String)
-    // more cases exist. Handle the default case too.
-}
-```
+| Property | Type | Description |
+|---|---|---|
+| `amount` | Int | Reward amount, such as `50`. |
+| `type` | String | Reward type, such as `coins`. |
