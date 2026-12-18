@@ -12,7 +12,7 @@ Import the module with `import AdPlayX`. The entry point is the `AdPlayXSDK.shar
 | `delegate` | Receives ad lifecycle callbacks. Set it before you initialize. |
 | `initialize(config:) async -> Result<Void, AdError>` | Initializes the SDK and fetches server configuration. |
 | `isReady(placementId:) -> Bool` | Whether an unexpired ad is cached. `placementId` defaults to `1`. |
-| `getCachedReward() -> Reward?` | The reward for the cached ad, if there is one. |
+| `getCachedReward() -> Reward?` | The reward for the cached ad on the default placement, if there is one. |
 | `preload(placementId:silent:) async throws -> AdManifest` | Loads an ad ahead of time. The SDK also preloads on its own. `silent: true` suppresses `rewardedAdDidFailToLoad`. |
 | `presentAd(from:placementId:completion:)` | Presents an ad. The completion returns `Result<Reward, AdError>`. |
 | `addWatchAdButton(to:from:placementId:position:configuration:)` | Adds a self-managing `WatchAdButton` (Swift only). |
@@ -23,8 +23,10 @@ Import the module with `import AdPlayX`. The entry point is the `AdPlayXSDK.shar
 | Method | Description |
 |---|---|
 | `initializeWithAppToken:skipBehavior:skipAfterSeconds:requestTimeout:allowSDKWindowFallback:testMode:` | Initializes the SDK. `skipBehavior`: `0` ignore skip, `1` skip without reward, `2` skip with reward. |
-| `hasCachedAd` | Whether an ad is ready. |
-| `getCachedReward` | The reward for the cached ad. |
+| `hasCachedAd` | Whether an ad is ready for the default placement. |
+| `hasCachedAdForPlacement:` | Whether an ad is ready for a placement. |
+| `getCachedReward` | The reward for the cached ad on the default placement. |
+| `getCachedRewardForPlacement:` | The reward for the cached ad on a placement. |
 | `presentAdFromViewController:completion:` | Presents an ad. The completion returns `BOOL rewarded` and `Reward *`. |
 | `presentAdFromViewController:placementId:completion:` | Same, for a given placement. |
 

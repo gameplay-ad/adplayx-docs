@@ -16,6 +16,10 @@ The AdPlayX Android SDK connects your app to the exchange and adds the rewarded 
 
 You also need an **app token** for your app. Email [monetize@adplayx.com](mailto:monetize@adplayx.com) to get one.
 
+<Info>
+  Each ad slot in your app has a **placement ID**. Most SDK calls take a `placementId`, and it defaults to `1`. See [Placements](#placements).
+</Info>
+
 ## Install
 
 <Tabs>
@@ -175,6 +179,9 @@ You also need an **app token** for your app. Email [monetize@adplayx.com](mailto
 
 A placement identifies where in your app an ad slot lives, for example `101` for a "revive" slot and `103` for a "store reward" slot. The SDK sends it as `imp[].ext.placement_id`.
 
+- Ask your AdPlayX contact which placement IDs to use for your app. You can start with the default.
+- Pass the same `placementId` to `loadAd()`, `showAd()` and `showAdButton()` so the ad you preload is the ad you show.
+- Every listener callback includes the `placementId`, so one listener can serve several slots.
 - Leave out `placementId` to use the default placement, `1`.
 - A `placementId` of `0` or less is a caller error. Fix the call site.
 

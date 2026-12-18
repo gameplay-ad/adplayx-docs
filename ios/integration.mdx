@@ -16,6 +16,10 @@ The AdPlayX iOS SDK connects your app to the exchange and adds the rewarded plac
 
 You also need an **app token** for your app. Email [monetize@adplayx.com](mailto:monetize@adplayx.com) to get one.
 
+<Info>
+  Each ad slot in your app has a **placement ID**. Methods that check, preload or show an ad take a `placementId`, and it defaults to `1`. See [Placements](#placements).
+</Info>
+
 ## Install
 
 The SDK ships as an XCFramework. Swift Package Manager and CocoaPods aren't available yet.
@@ -143,9 +147,9 @@ The SDK ships as an XCFramework. Swift Package Manager and CocoaPods aren't avai
     <CodeGroup>
     ```swift Swift
     func showRewardedAd(from viewController: UIViewController) {
-        guard AdPlayXSDK.shared.isReady() else { return }
+        guard AdPlayXSDK.shared.isReady(placementId: 101) else { return }
 
-        AdPlayXSDK.shared.presentAd(from: viewController) { result in
+        AdPlayXSDK.shared.presentAd(from: viewController, placementId: 101) { result in
             switch result {
             case .success(let reward):
                 print("Earned \(reward.amount) \(reward.type)")
@@ -157,8 +161,9 @@ The SDK ships as an XCFramework. Swift Package Manager and CocoaPods aren't avai
     ```
 
     ```objc Objective-C
-    if ([[AdPlayXSDK shared] hasCachedAd]) {
+    if ([[AdPlayXSDK shared] hasCachedAdForPlacement:101]) {
         [[AdPlayXSDK shared] presentAdFromViewController:self
+                                             placementId:101
                                               completion:^(BOOL rewarded, Reward *reward) {
             if (rewarded) {
                 NSLog(@"Earned %ld %@", (long)reward.amount, reward.type);
@@ -176,15 +181,20 @@ The SDK ships as an XCFramework. Swift Package Manager and CocoaPods aren't avai
 
 ## Placements
 
-A placement identifies where in your app an ad slot lives. Every method that shows or checks an ad takes an optional `placementId`, and it defaults to `1`.
+A placement identifies where in your app an ad slot lives, for example `101` for a "revive" slot and `103` for a "store reward" slot.
+
+- Ask your AdPlayX contact which placement IDs to use for your app. You can start with the default, `1`.
+- Pass the same `placementId` to `preload`, `isReady`, `presentAd` and `addWatchAdButton`, so the ad you preload is the ad you show.
+- In Objective-C, use `hasCachedAdForPlacement:`, `getCachedRewardForPlacement:` and `presentAdFromViewController:placementId:completion:`.
+- A `placementId` of `0` or less returns an `invalidPlacement` error.
 
 ```swift
+try await AdPlayXSDK.shared.preload(placementId: 101)
+
 AdPlayXSDK.shared.presentAd(from: viewController, placementId: 101) { result in
     // ...
 }
 ```
-
-A `placementId` of `0` or less returns an `invalidPlacement` error.
 
 ## Use the built-in button
 
