@@ -1,0 +1,51 @@
+---
+title: "DSP integration"
+description: "Receive OpenRTB 2.6 bid requests from AdPlayX and return bids with VAST creative."
+---
+
+Use this page if you are a DSP bidding on in-app video supply from AdPlayX.
+
+## How it works
+
+<Steps>
+  <Step title="Receive a bid request">
+    AdPlayX sends a standard OpenRTB 2.6 BidRequest to each eligible DSP. Each request has one `imp`.
+  </Step>
+  <Step title="Respond within tmax">
+    Return a BidResponse before the `tmax` window ends. Late responses count as no-bid.
+  </Step>
+  <Step title="Win or lose">
+    AdPlayX runs a first-price sealed-bid auction. The highest valid bid wins and clears at its own price.
+  </Step>
+  <Step title="Get notices">
+    Winners receive `nurl` and later `burl`. Losers receive `lurl`.
+  </Step>
+</Steps>
+
+## Build your bid
+
+A valid bid must meet these rules:
+
+- Echo the request `id` in `BidResponse.id`.
+- Set `bid.impid` to the `imp.id` you are answering.
+- Set `bid.price` in USD CPM, above `imp.bidfloor`.
+- Return VAST XML in `bid.adm`. Wrappers are accepted up to 3 hops.
+- Use `cur = "USD"` if you set a currency.
+
+See [Bid response](/openrtb/bid-response) for every field.
+
+## Don't add AdPlayX tracking yourself
+
+AdPlayX wraps your VAST with its own `Impression` and `Tracking` elements. Your own tracking URLs already in the VAST are preserved. See [VAST tracking and macros](/openrtb/vast-tracking).
+
+## Signal no-bid
+
+Return `204 No Content`, or return `200` with an empty `seatbid` and an optional `nbr`. There is no penalty for no-bid responses.
+
+## Respect privacy signals
+
+Check `regs.gdpr`, `regs.coppa` and `regs.ext.us_privacy` on every request. Read the TCF string from `user.consent` when `regs.gdpr = 1`. Honor `bcat` and `badv`.
+
+## Test and go live
+
+Ask [monetize@adplayx.com](mailto:monetize@adplayx.com) for sandbox access. Test auctions carry `test = 1` and are not billable.

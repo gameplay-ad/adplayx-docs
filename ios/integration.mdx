@@ -1,0 +1,185 @@
+---
+title: "iOS SDK integration"
+description: "Add the AdPlayX SDK and its rewarded placement to your iOS app."
+---
+
+The AdPlayX iOS SDK connects your app to the exchange and adds the rewarded placement. Players opt in to watch a video ad and earn an in-app reward.
+
+## Requirements
+
+| Item | Value |
+|---|---|
+| iOS | 13.0 or later |
+| Xcode | 14.0 or later |
+| Swift | 5.5 or later (async/await) |
+| Architectures | arm64, x86_64 (simulator) |
+
+You also need an **app token** for your app. Email [monetize@adplayx.com](mailto:monetize@adplayx.com) to get one.
+
+## Install
+
+<Note>
+  Swift Package Manager and CocoaPods support are coming soon. Use the XCFramework for now.
+</Note>
+
+<Steps>
+  <Step title="Get the framework">
+    Download the latest `AdPlayX.xcframework` from your AdPlayX contact.
+  </Step>
+  <Step title="Add it to your project">
+    Drag `AdPlayX.xcframework` into Xcode. In your target's **General** tab, open **Frameworks, Libraries, and Embedded Content** and set it to **Embed & Sign**.
+  </Step>
+  <Step title="Update Info.plist">
+    Video ads can load assets over HTTP, because VAST responses may contain URLs from third parties that still use it. Add this key.
+
+    ```xml Info.plist
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+    ```
+
+    Optionally add your `SKAdNetworkItems` for attribution and an `NSUserTrackingUsageDescription` message. See [Privacy and consent](/ios/privacy).
+  </Step>
+</Steps>
+
+## Integrate
+
+<Steps>
+  <Step title="Initialize the SDK">
+    Initialization is asynchronous. It fetches the server configuration for your app.
+
+    ```swift
+    import AdPlayX
+
+    let config = AdSDKConfig(
+        appToken: "YOUR_APP_TOKEN",
+        testMode: true   // use test ads while you build
+    )
+
+    AdPlayX.shared.delegate = self
+
+    Task {
+        let result = await AdPlayX.shared.initialize(config: config)
+        switch result {
+        case .success:
+            print("SDK initialized")
+        case .failure(let error):
+            print("Initialization failed: \(error)")
+        }
+    }
+    ```
+
+    <Warning>
+      Set `testMode` to `false` before you release your app.
+    </Warning>
+  </Step>
+
+  <Step title="Implement the delegate">
+    Every method is optional. The SDK preloads ads after initialization and refreshes them automatically.
+
+    ```swift
+    extension GameViewController: AdSDKDelegate {
+        func rewardedAdDidLoad() {
+            // An ad is ready. Enable your "Watch ad" button.
+        }
+
+        func rewardedAdDidFailToLoad(error: NSError) {
+            print("Ad failed to load: \(error.localizedDescription)")
+        }
+
+        func rewardedAdDidStart() { }
+
+        func rewardedAdDidReachQuartile(quartile: Int) {
+            // 1 = 25%, 2 = 50%, 3 = 75%, 4 = 100%
+        }
+
+        func rewardedAdDidComplete() { }
+
+        func rewardedAdDidClose(rewarded: Bool, reward: Reward) {
+            if rewarded {
+                grantReward(amount: reward.amount, type: reward.type)
+            }
+        }
+    }
+    ```
+  </Step>
+
+  <Step title="Present the ad">
+    Check readiness, then present from a view controller.
+
+    ```swift
+    func showRewardedAd(from viewController: UIViewController) {
+        guard AdPlayX.shared.isReady() else { return }
+
+        AdPlayX.shared.presentAd(from: viewController, userId: "user123") { result in
+            switch result {
+            case .success(let reward):
+                print("Earned \(reward.amount) \(reward.type)")
+            case .failure(let error):
+                print("Ad error: \(error.localizedDescription)")
+            }
+        }
+    }
+    ```
+
+    <Check>
+      Use `AdPlayX.shared.getCachedReward()` to show "Earn 50 coins" on your button before the player taps it.
+    </Check>
+  </Step>
+</Steps>
+
+## Use the built-in button
+
+`WatchAdButton` is a Swift-only component. It updates itself as ads load, fail or become ready, so you don't manage that state.
+
+```swift
+let configuration = WatchAdButtonConfiguration(
+    style: .primary,
+    size: .large,
+    readyTitle: "Watch Ad & Earn Coins",
+    loadingTitle: "Loading Ad...",
+    notReadyTitle: "No Ads Available",
+    showRewardAmount: true
+)
+
+let button = AdPlayX.shared.addWatchAdButton(
+    to: view,
+    from: self,
+    position: .bottomCenter(bottomOffset: 50),
+    configuration: configuration
+)
+```
+
+## Preload manually (optional)
+
+Preloading is automatic. Preload yourself at a moment you choose, such as after login or at a level end.
+
+```swift
+Task {
+    do {
+        let manifest = try await AdPlayX.shared.preload(userId: "user123")
+        print("Preloaded: \(manifest.adId)")
+    } catch {
+        print("Preload failed: \(error)")
+    }
+}
+```
+
+Set `silent: true` to suppress `rewardedAdDidFailToLoad` for background refreshes.
+
+## Handle errors
+
+`AdError` is returned by SDK operations. Typical cases are `notInitialized`, `notReady`, `networkError` and `serverError`. A `notReady` result is a plain no-fill, not a bug. Hide or disable your button and try again later.
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Privacy and consent" icon="shield-check" href="/ios/privacy">
+    GDPR, CCPA, COPPA, ATT and SKAdNetwork.
+  </Card>
+  <Card title="API reference" icon="book" href="/ios/api-reference">
+    Configuration, delegate and reward types.
+  </Card>
+</Columns>

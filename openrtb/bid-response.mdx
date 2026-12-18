@@ -1,0 +1,64 @@
+---
+title: "Bid response"
+description: "BidResponse, SeatBid and Bid fields, plus how to signal no-bid."
+---
+
+DSPs respond with a standard OpenRTB 2.6 BidResponse. AdPlayX selects the single highest valid bid as the winner.
+
+## BidResponse
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | Required | Must equal the BidRequest `id`. |
+| `seatbid` | array | Required | SeatBid objects. One per response. |
+| `bidid` | string | Optional | DSP-assigned response ID. |
+| `cur` | string | Optional | Must be `USD` if provided. |
+| `nbr` | integer | Conditional | No-bid reason code. |
+
+## SeatBid
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `bid` | array | Required | Bid objects. One bid per `imp`. |
+| `seat` | string | Optional | DSP seat identifier. |
+
+## Bid
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | Required | DSP-assigned bid ID. |
+| `impid` | string | Required | Must match the `imp.id` you are answering. |
+| `price` | float | Required | Bid in USD CPM. Must exceed `bidfloor`. |
+| `adm` | string | Required | VAST XML markup. |
+| `nurl` | string | Optional | Win notice, fired server-to-server after the auction. Supports `${AUCTION_PRICE}`. |
+| `burl` | string | Optional | Billing notice, fired when a confirmed impression is recorded. |
+| `lurl` | string | Optional | Loss notice, fired to losing DSPs only. Never forwarded to the publisher. |
+| `adid` | string | Optional | Ad ID. |
+| `adomain` | array | Optional | Advertiser domains, such as `["example.com"]`. |
+| `bundle` | string | Optional | Advertiser app bundle, for app promotion campaigns. |
+| `cid` | string | Optional | Campaign ID. |
+| `crid` | string | Optional | Creative ID. Used for impression reporting. |
+| `cat` | array | Optional | IAB content categories of the creative. |
+| `w`, `h` | integer | Optional | Creative width and height in pixels. |
+
+## Signal no-bid
+
+Return `204 No Content` with an empty body. You can also return `200 OK` with an empty `seatbid` array and an optional `nbr`.
+
+DSPs that don't respond within `tmax` count as no-bid. There is no penalty for no-bid responses.
+
+### No-bid reason codes
+
+| Code | Reason |
+|---|---|
+| `0` | Unknown error |
+| `1` | Technical error |
+| `2` | Invalid request |
+| `7` | No matching ads available |
+| `8` | Frequency cap exceeded |
+| `9` | Competitive exclusion |
+| `10` | Budget exhausted |
+| `11` | Missing targeting information |
+| `14` | Blocked publisher or site |
+| `15` | Blocked advertiser |
+| `16` | Blocked creative |

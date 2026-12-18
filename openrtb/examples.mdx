@@ -1,0 +1,133 @@
+---
+title: "Full examples"
+description: "Complete request and response payloads for a rewarded video auction."
+---
+
+## Bid request: rewarded video
+
+AdPlayX sends this to each eligible DSP. Supply partners send the same shape to the auction endpoint.
+
+```http
+POST https://api.adplayx.net/v1.0/ortb?apptoken={your-token}&placementid=42
+```
+
+```json Bid request
+{
+  "id": "7f4e2a1b-c3d8-4e9f-a012-b5c6d7e8f901",
+  "at": 1,
+  "tmax": 150,
+  "imp": [{
+    "id": "1",
+    "video": {
+      "mimes": ["video/mp4"],
+      "minduration": 5,
+      "maxduration": 30,
+      "protocols": [2, 3, 5, 6],
+      "w": 1280, "h": 720,
+      "startdelay": 0,
+      "linearity": 1,
+      "plcmt": 5,
+      "skip": 1, "skipmin": 5, "skipafter": 5
+    },
+    "instl": 1,
+    "rwdd": 1,
+    "displaymanager": "AdPlayx-SDK",
+    "displaymanagerver": "2.1.0",
+    "bidfloor": 0.50,
+    "bidfloorcur": "USD",
+    "secure": 1,
+    "tagid": "42"
+  }],
+  "app": {
+    "bundle": "com.publisher.racegame",
+    "name": "Race Game 3D",
+    "storeurl": "https://play.google.com/store/apps/details?id=com.publisher.racegame",
+    "cat": ["IAB9-30"]
+  },
+  "device": {
+    "ua": "Mozilla/5.0 (Linux; Android 13; Pixel 7)",
+    "ip": "203.0.113.42",
+    "geo": { "country": "USA", "lat": 37.77, "lon": -122.41 },
+    "os": "android", "osv": "13",
+    "make": "Google", "model": "Pixel 7",
+    "devicetype": 4,
+    "ifa": "550e8400-e29b-41d4-a716-446655440000",
+    "language": "en",
+    "connectiontype": 2,
+    "h": 2400, "w": 1080
+  },
+  "user": { "consent": "" },
+  "regs": { "coppa": 0, "gdpr": 0, "ext": { "us_privacy": "1---" } },
+  "cur": ["USD"]
+}
+```
+
+## Bid response: winning bid (DSP to exchange)
+
+```json Bid response
+{
+  "id": "7f4e2a1b-c3d8-4e9f-a012-b5c6d7e8f901",
+  "bidid": "dsp-resp-abc123",
+  "cur": "USD",
+  "seatbid": [{
+    "seat": "dsp-seat-01",
+    "bid": [{
+      "id": "bid-xyz-789",
+      "impid": "1",
+      "price": 1.85,
+      "adm": "<VAST version=\"3.0\">...</VAST>",
+      "nurl": "https://dsp.example.com/win?price=${AUCTION_PRICE}&id=${AUCTION_ID}",
+      "burl": "https://dsp.example.com/billing?price=${AUCTION_PRICE}",
+      "lurl": "https://dsp.example.com/loss?reason=${AUCTION_LOSS}",
+      "adid": "ad-4421",
+      "adomain": ["advertiser.com"],
+      "cid": "campaign-88",
+      "crid": "creative-002",
+      "cat": ["IAB9"],
+      "w": 1280, "h": 720
+    }]
+  }]
+}
+```
+
+## Exchange response: fill (exchange to publisher)
+
+<Note>
+  `lurl` is stripped and never forwarded to the publisher. `adm` holds beacon-enriched VAST XML.
+</Note>
+
+```json Exchange response
+{
+  "id": "7f4e2a1b-c3d8-4e9f-a012-b5c6d7e8f901",
+  "bidid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "cur": "USD",
+  "seatbid": [{
+    "seat": "dsp-seat-01",
+    "group": 0,
+    "bid": [{
+      "id": "bid-xyz-789",
+      "impid": "1",
+      "price": 1.85,
+      "adm": "<VAST version=\"3.0\">...with injected tracking...</VAST>",
+      "nurl": "https://dsp.example.com/win?price=1.8500&id=7f4e2a1b-...",
+      "burl": "https://track.adplayx.io/ortb/v1/beacon/billing?...",
+      "adid": "ad-4421",
+      "adomain": ["advertiser.com"],
+      "cid": "campaign-88",
+      "crid": "creative-002",
+      "cat": ["IAB9"],
+      "w": 1280, "h": 720
+    }]
+  }]
+}
+```
+
+## No fill
+
+```http
+HTTP/1.1 204 No Content
+```
+
+## Support and onboarding
+
+For sandbox access, `apptoken` issuance or integration questions, email [monetize@adplayx.com](mailto:monetize@adplayx.com). Include the auction `id` and a timestamp when you report an issue.

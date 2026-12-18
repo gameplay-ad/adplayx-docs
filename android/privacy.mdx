@@ -1,0 +1,43 @@
+---
+title: "Privacy and consent"
+description: "Send GDPR, CCPA and COPPA signals, and use test mode on Android."
+---
+
+Call these inside `onInitSuccess()`, before you load or show an ad, so they apply to the first request.
+
+## GDPR
+
+```kotlin
+AdPlayXSDK.setGDPRApplicable(context, isGDPRApplicable = true)
+AdPlayXSDK.setGDPRConsentString(context, consentString = "<IAB TCFv2 string>")
+```
+
+Get the consent string from your consent management platform. Pass an empty string if the user gave no consent.
+
+## CCPA
+
+```kotlin
+AdPlayXSDK.setCCPAApplicable(context, isCCPApplicable = true)
+AdPlayXSDK.setCCPAConsentString(context, consentString = "1YNN")
+```
+
+The SDK sends the IAB US Privacy string as `us_privacy`.
+
+## COPPA and age
+
+```kotlin
+AdPlayXSDK.setCoppaValue(1)              // 1 if COPPA applies, otherwise 0
+AdPlayXSDK.setIsAgeRestricted(true)      // flags an age-restricted user
+```
+
+## Test mode
+
+Mark every later ad request as a test request, so nothing is billable while you build.
+
+```kotlin
+AdPlayXSDK.setAdRequestWithTestFlag(1)
+```
+
+<Warning>
+  Switch test mode off (`0`) before you release your app.
+</Warning>

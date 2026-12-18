@@ -1,0 +1,82 @@
+---
+title: "Android API reference"
+description: "All public methods, listeners and data types on AdPlayXSDK."
+---
+
+All public methods live on the `AdPlayXSDK` singleton, `com.adplayx.sdk.AdPlayXSDK`.
+
+## Initialization
+
+| Method | Description |
+|---|---|
+| `initialize(context, appToken, listener: SdkInitListener)` | Fetches remote config and sets up networking and caching. Call it before any other method. |
+
+## User metadata
+
+Call these after `onInitSuccess()`.
+
+| Method | Description |
+|---|---|
+| `setUserLocation(city, state, country)` | Coarse location for targeting. |
+| `setUserGeoLocation(geoLocation: UserGeoLocation)` | Precise latitude and longitude. |
+| `setGender(gender: UserGender)` | `MALE`, `FEMALE` or `OTHER`. |
+| `setAge(age: String)` | Raw age string. |
+| `setAgeGroup(ageGroup: UserAgeGroup)` | An age group. |
+| `setIsAgeRestricted(isRestricted: Boolean)` | Flags an age-restricted user. |
+| `setCoppaValue(isCoppaEnabled: Int)` | `1` if COPPA applies, otherwise `0`. |
+| `setCustomData(key, value)` | Key-value pairs for targeting. |
+| `setAdRequestWithTestFlag(shouldUseTest: Int = 0)` | `1` marks every later ad request as a test. |
+| `setGDPRApplicable(context, isGDPRApplicable)` | Whether GDPR applies. |
+| `setGDPRConsentString(context, consentString)` | Full IAB TCFv2 consent string. |
+| `setCCPAApplicable(context, isCCPApplicable)` | Whether CCPA applies. |
+| `setCCPAConsentString(context, consentString)` | IAB US Privacy string, such as `1YNN`. |
+
+## Loading ads
+
+| Method | Description |
+|---|---|
+| `loadAd(placementId: Int = 1, listener: AdLoadListener? = null)` | Preloads and caches an ad for a placement without showing it. |
+
+## Showing ads
+
+| Method | Description |
+|---|---|
+| `showAd(activity, placementId = 1, onNoAdAvailable = null)` | Checks availability, then opens the ad screen. If there's no ad, it doesn't open and calls `onNoAdAvailable`. |
+| `showAdButton(activity, placementId = 1, onButtonClicked = null, listener = null)` | Overlays the SDK button on the Activity's root view. |
+| `showAdButton(container, context, placementId = 1, onButtonClicked = null, listener = null)` | Attaches the SDK button inside your own `ViewGroup`. |
+
+`launchAds(activity)` is deprecated. Use `showAd(activity)`.
+
+## Listeners
+
+| Method | Description |
+|---|---|
+| `setAdLifecycleListener(listener: AdLifecycleListener?)` | Persistent listener for load, start, quartile, complete and close events. Pass `null` to unregister. |
+| `setAdsRewardsInfoCallbackListener(listener: AdRewardsInfoCallbackListener?)` | Persistent listener for reward crediting. Pass `null` to unregister. |
+
+### Listener interfaces
+
+| Interface | Methods |
+|---|---|
+| `SdkInitListener` | `onInitSuccess()`, `onInitFailure(error: Exception)` |
+| `AdLoadListener` | `onAdLoaded(placementId)`, `onAdFailedToLoad(placementId, error)` |
+| `AdButtonListener` | `onAdButtonShown(placementId)`, `onNoAdAvailable(placementId)` |
+| `AdLifecycleListener` | `onAdLoaded`, `onAdFailedToLoad`, `onAdStarted`, `onAdQuartileReached(placementId, quartile)`, `onAdCompleted`, `onAdClosed(placementId, rewarded, reward)` |
+| `AdRewardsInfoCallbackListener` | `onRewardInfoReceived(rewardInfo: RewardInfo)` |
+
+## Data types
+
+```kotlin
+enum class UserGender { MALE, FEMALE, OTHER }
+
+enum class UserAgeGroup {
+    BELOW_18, BETWEEN_18_AND_20, BETWEEN_21_AND_24,
+    BETWEEN_25_AND_34, BETWEEN_35_AND_55, ABOVE_55
+}
+
+data class UserGeoLocation(val latitude: Double, val longitude: Double)
+
+data class RewardInfo(val reawardAmt: Double, val rewardCurrency: String)
+
+data class AdReward(val amount: Double, val currency: String)
+```

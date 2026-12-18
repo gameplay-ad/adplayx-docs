@@ -1,0 +1,42 @@
+---
+title: "How the exchange works"
+description: "A plain description of what happens to every in-app video opportunity inside AdPlayX."
+---
+
+Every in-app video opportunity that reaches AdPlayX goes through the same loop. You integrate with the exchange over the SDK, OpenRTB 2.6 or Prebid Server. The agents work inside the exchange, so you don't integrate with them.
+
+<Steps>
+  <Step title="Opportunity">
+    An OpenRTB bid request arrives from a connected app, SSP or ad network.
+  </Step>
+  <Step title="Understand">
+    The exchange reads the app, the placement and the user context against what advertisers want.
+  </Step>
+  <Step title="Reason">
+    Specialized agents check traffic quality, estimate value and weigh campaign goals.
+  </Step>
+  <Step title="Negotiate">
+    The value of the opportunity is weighed in real time against the demand available.
+  </Step>
+  <Step title="Decide and execute">
+    The exchange picks a winner. Today, the highest valid first-price bid wins the auction.
+  </Step>
+  <Step title="Learn">
+    Completion, engagement and downstream results feed back into the next decision.
+  </Step>
+</Steps>
+
+## What this means for you
+
+<AccordionGroup>
+  <Accordion title="As a publisher, SSP or ad network">
+    You send supply the way you normally would. You receive a filled response or a no-fill, and the exchange handles the decision.
+  </Accordion>
+  <Accordion title="As a DSP">
+    You receive standard OpenRTB 2.6 bid requests and answer with a bid and VAST creative. See [DSP integration](/openrtb/demand-integration).
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  The agents are an internal part of AdPlayX. There is no agent API to integrate with.
+</Note>

@@ -1,0 +1,47 @@
+---
+title: "VAST tracking and macros"
+description: "Which VAST beacons AdPlayX injects, which price macros it resolves, and when notice URLs fire."
+---
+
+## VAST tracking
+
+When the winning bid's `adm` contains VAST XML, AdPlayX injects tracking beacons before it forwards the response to the publisher. Tracking URLs you already put in the VAST are preserved.
+
+<Note>
+  DSPs don't need to add impression or quartile tracking. AdPlayX wraps your VAST with its own `Impression` and `Tracking` elements. VAST wrappers are accepted, up to 3 hops deep.
+</Note>
+
+### Injected events
+
+| VAST event | Fires when |
+|---|---|
+| `Impression` | The publisher SDK confirms the ad rendered. This is the billing moment. |
+| `start` | Video playback begins. |
+| `firstQuartile` | 25% of the ad has played. |
+| `midpoint` | 50% of the ad has played. |
+| `thirdQuartile` | 75% of the ad has played. |
+| `complete` | 100% of the ad has played. |
+| `ClickTracking` | The user taps the ad. |
+| `Error` | The VAST player reports a playback error. |
+
+## Price macros
+
+AdPlayX resolves these macros in `nurl`, `burl` and `lurl` before firing them.
+
+| Macro | Resolves to | Available in | Description |
+|---|---|---|---|
+| `${AUCTION_PRICE}` | float | `nurl`, `burl`, `lurl` | URL-encoded clearing price in CPM, 4 decimal places, such as `1.2500`. |
+| `${AUCTION_LOSS}` | string | `lurl` | Loss reason code. |
+| `${AUCTION_ID}` | string | `nurl`, `burl`, `lurl` | The auction `id`. |
+| `${AUCTION_BID_ID}` | string | `nurl`, `burl` | The winning bid's `id`. |
+| `${AUCTION_IMP_ID}` | string | `nurl`, `burl`, `lurl` | The `imp.id` the bid answered. |
+| `${AUCTION_AD_ID}` | string | `nurl`, `burl` | The winning bid's `adid`. |
+| `${AUCTION_SEAT_ID}` | string | `nurl`, `burl` | The winning DSP's seat identifier. |
+
+## Notice URL timing
+
+| URL | When it fires | Retry policy |
+|---|---|---|
+| `nurl` | Server-to-server, right after the auction. | Up to 3 times with exponential backoff. |
+| `burl` | Server-to-server, when the publisher SDK confirms the impression. | Best effort, fired once only, so there is no double billing. |
+| `lurl` | Server-to-server, to every losing DSP after the auction. | Best effort, no retry. Never sent to the publisher. |

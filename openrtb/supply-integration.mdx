@@ -1,0 +1,75 @@
+---
+title: "Supply integration"
+description: "Send in-app video bid requests to the AdPlayX auction endpoint."
+---
+
+Use this page if you are an SSP, ad network or publisher sending supply to AdPlayX.
+
+## Endpoint
+
+Send every bid request as an HTTPS `POST` with a JSON body.
+
+```http
+POST https://api.adplayx.net/v1.0/ortb?apptoken={token}&placementid={id}
+Content-Type: application/json
+Accept: application/json
+```
+
+### Parameters
+
+| Parameter | Location | Required | Description |
+|---|---|---|---|
+| `apptoken` | Query string | Required | Token issued by AdPlayX during onboarding. Identifies the partner and the publisher app. |
+| `app.bundle` | Request body | Required | App bundle ID. Must match the bundle registered with AdPlayX. |
+| `placementid` | Query string | Optional | Placement to target. Defaults to the publisher's primary placement. |
+
+## Authenticate
+
+Every request needs a valid `apptoken` and an `app.bundle` that matches the app registered to that token. You get one `apptoken` for each publisher app during onboarding.
+
+<Warning>
+  Treat your `apptoken` as a confidential credential. Don't share it outside your integration team.
+</Warning>
+
+## Handle the response
+
+| Status | Meaning | What to do |
+|---|---|---|
+| `200` | Auction filled | Parse the BidResponse. The winning VAST is in `adm`. |
+| `204` | No fill | No bid met the floor. The body is empty. |
+| `400` | Bad request | Fix the malformed JSON or the missing required field. |
+| `401` | Unauthorized | Check the `apptoken` and that `app.bundle` matches it. The body is empty. |
+
+## Integrate
+
+<Steps>
+  <Step title="Get your app token">
+    Email [monetize@adplayx.com](mailto:monetize@adplayx.com). Ask for a test token first.
+  </Step>
+  <Step title="Build the bid request">
+    Include `id`, one `imp`, `app`, `at` and `tmax`. Add `device`, `user` and `regs` whenever you have them. See [Bid request](/openrtb/bid-request).
+  </Step>
+  <Step title="Mark rewarded and interstitial inventory">
+    Set `imp.rwdd = 1` for rewarded and `imp.instl = 1` for full-screen placements.
+  </Step>
+  <Step title="Send privacy signals">
+    Set `regs.gdpr`, `regs.coppa` and `regs.ext.us_privacy`. When `regs.gdpr = 1`, send the TCF string in `user.consent`.
+  </Step>
+  <Step title="Render the VAST and report the impression">
+    Play the VAST in `adm`. The exchange injects the tracking beacons, so fire the VAST events as you normally would. See [VAST tracking](/openrtb/vast-tracking).
+  </Step>
+  <Step title="Test, then go live">
+    Send `test = 1` traffic until requests, fills and tracking look right. Then confirm go-live with your AdPlayX contact.
+  </Step>
+</Steps>
+
+## Tips
+
+<AccordionGroup>
+  <Accordion title="Send an accurate floor">
+    Set `imp.bidfloor` in USD CPM. A bid must exceed the floor to win, otherwise you get a `204`.
+  </Accordion>
+  <Accordion title="Report issues faster">
+    When you contact support, include the auction `id` and a timestamp.
+  </Accordion>
+</AccordionGroup>

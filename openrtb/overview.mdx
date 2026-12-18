@@ -1,0 +1,48 @@
+---
+title: "OpenRTB 2.6 overview"
+description: "Connect an SSP, ad network or DSP to the AdPlayX exchange over OpenRTB 2.6."
+---
+
+AdPlayX speaks standard [IAB Tech Lab OpenRTB 2.6](https://iabtechlab.com/standards/openrtb/) over HTTPS with JSON payloads. Use it to send in-app video supply to the exchange, or to bid on that supply as a DSP.
+
+## Protocol summary
+
+| Item | Value |
+|---|---|
+| Transport | HTTPS, JSON |
+| Specification | IAB Tech Lab OpenRTB 2.6 |
+| Auction | First-price sealed-bid (`at = 1`) |
+| Format | In-app video (rewarded and interstitial) |
+| Currency | USD CPM |
+
+## Pick your path
+
+<Columns cols={2}>
+  <Card title="Supply integration" icon="arrow-right-to-bracket" href="/openrtb/supply-integration">
+    You are an SSP, ad network or publisher sending bid requests to AdPlayX.
+  </Card>
+  <Card title="DSP integration" icon="bullseye" href="/openrtb/demand-integration">
+    You are a DSP receiving bid requests and returning bids.
+  </Card>
+</Columns>
+
+## Reference
+
+<Columns cols={2}>
+  <Card title="Bid request" icon="paper-plane" href="/openrtb/bid-request">
+    Every field in the request, with types and requirements.
+  </Card>
+  <Card title="Bid response" icon="reply" href="/openrtb/bid-response">
+    Bid and seat fields, no-bid signaling and reason codes.
+  </Card>
+  <Card title="VAST tracking and macros" icon="chart-line" href="/openrtb/vast-tracking">
+    Injected beacons, price macros and notice URL timing.
+  </Card>
+  <Card title="Full examples" icon="code" href="/openrtb/examples">
+    Request, bid, fill and no-fill payloads.
+  </Card>
+</Columns>
+
+<Info>
+  Sandbox and test tokens are available on request at [monetize@adplayx.com](mailto:monetize@adplayx.com). Test traffic is flagged `test = 1` and is not billable.
+</Info>

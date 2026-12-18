@@ -1,0 +1,237 @@
+---
+title: "Android SDK integration"
+description: "Add the AdPlayX SDK and its rewarded placement to your Android app."
+---
+
+The AdPlayX Android SDK connects your app to the exchange and adds the rewarded placement. Players opt in to watch a video ad and earn an in-app reward such as coins, an extra life or a boost.
+
+## Requirements
+
+| Item | Value |
+|---|---|
+| Min SDK | 26 |
+| Compile SDK | 36 |
+| Language | Kotlin or Java |
+| Permissions | `INTERNET`, `ACCESS_NETWORK_STATE` (location is optional) |
+
+You also need an **app token** for your app. Email [monetize@adplayx.com](mailto:monetize@adplayx.com) to get one.
+
+## Install
+
+<Tabs>
+  <Tab title="Maven">
+    ```groovy build.gradle
+    dependencies {
+        implementation 'com.adplayx:ads-sdk:1.0.0'
+    }
+    ```
+
+    <Warning>
+      Confirm with your AdPlayX contact that this version is published before you rely on it. If it isn't, use the AAR.
+    </Warning>
+  </Tab>
+  <Tab title="AAR">
+    Copy `ads-sdk-fat-1.0.0.aar` into your app's `libs` folder, then add:
+
+    ```groovy build.gradle
+    dependencies {
+        implementation files('libs/ads-sdk-fat-1.0.0.aar')
+
+        // Required dependencies
+        implementation 'androidx.core:core-ktx:1.12.0'
+        implementation 'com.google.android.gms:play-services-location:21.0.1'
+        implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+        implementation 'androidx.media3:media3-exoplayer:1.2.0'
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Integrate
+
+<Steps>
+  <Step title="Initialize the SDK">
+    Call this once, as early as you can, for example in `Application.onCreate()` or your launcher `Activity`. Nothing else works until it succeeds.
+
+    ```kotlin
+    AdPlayXSDK.initialize(context, appToken = "YOUR_APP_TOKEN", object : SdkInitListener {
+        override fun onInitSuccess() {
+            // The SDK is ready. Configure user data and register listeners here.
+        }
+
+        override fun onInitFailure(error: Exception) {
+            // Log error.message and retry later, for example on the next app open.
+        }
+    })
+    ```
+
+    <Note>
+      Set user data and register listeners inside `onInitSuccess()`. That is the only reliable point to do it before the first ad request.
+    </Note>
+  </Step>
+
+  <Step title="Add user data (optional)">
+    All of these are optional. Skip what you don't need. For the privacy calls, see [Privacy and consent](/android/privacy).
+
+    ```kotlin
+    AdPlayXSDK.setGender(UserGender.FEMALE)
+    AdPlayXSDK.setAgeGroup(UserAgeGroup.BETWEEN_25_AND_34)
+    AdPlayXSDK.setUserGeoLocation(UserGeoLocation(latitude = 37.7749, longitude = -122.4194))
+    AdPlayXSDK.setCustomData("level", "12")
+    ```
+  </Step>
+
+  <Step title="Listen for ad events">
+    Register once, right after `initialize()` succeeds. Override only the methods you need.
+
+    ```kotlin
+    AdPlayXSDK.setAdLifecycleListener(object : AdLifecycleListener {
+        override fun onAdLoaded(placementId: Int) {
+            // An ad is cached. Enable your "Watch ad" button.
+        }
+
+        override fun onAdFailedToLoad(placementId: Int, error: Exception) {
+            // No ad right now. Hide or disable your button.
+        }
+
+        override fun onAdStarted(placementId: Int) { }
+
+        override fun onAdQuartileReached(placementId: Int, quartile: Int) {
+            // quartile: 1 = 25%, 2 = 50%, 3 = 75%, 4 = 100%
+        }
+
+        override fun onAdCompleted(placementId: Int) { }
+
+        override fun onAdClosed(placementId: Int, rewarded: Boolean, reward: AdReward) {
+            if (rewarded) {
+                // Grant reward.amount of reward.currency.
+            }
+        }
+    })
+    ```
+
+    The listener stays registered across every ad. Pass `null` to unregister it.
+  </Step>
+
+  <Step title="Preload an ad (optional)">
+    `showAd()` and `showAdButton()` fetch an ad on demand, so you can skip this. Call `loadAd()` when you want a placement to feel instant.
+
+    ```kotlin
+    AdPlayXSDK.loadAd(placementId = 101, listener = object : AdLoadListener {
+        override fun onAdLoaded(placementId: Int) { }
+
+        override fun onAdFailedToLoad(placementId: Int, error: Exception) {
+            // A NoAdAvailableException is a plain no-fill, not a bug.
+        }
+    })
+    ```
+  </Step>
+
+  <Step title="Show the ad">
+    Pick one of two patterns. Neither needs the other.
+
+    <Tabs>
+      <Tab title="Your own button">
+        ```kotlin
+        AdPlayXSDK.showAd(activity, placementId = 101) {
+            // No ad available. The ad screen never opened.
+            // Disable or hide your own "Watch ad" button here.
+        }
+        ```
+      </Tab>
+      <Tab title="SDK button">
+        The SDK shows a styled button, and only once an ad is confirmed available.
+
+        ```kotlin
+        AdPlayXSDK.showAdButton(activity, placementId = 101, listener = object : AdButtonListener {
+            override fun onAdButtonShown(placementId: Int) { }
+            override fun onNoAdAvailable(placementId: Int) { }
+        })
+        ```
+      </Tab>
+    </Tabs>
+
+    Both re-check availability just before they open anything. If there's no ad, nothing opens.
+  </Step>
+
+  <Step title="Credit the reward">
+    Register once, next to your lifecycle listener.
+
+    ```kotlin
+    AdPlayXSDK.setAdsRewardsInfoCallbackListener(object : AdRewardsInfoCallbackListener {
+        override fun onRewardInfoReceived(rewardInfo: RewardInfo) {
+            // Credit rewardInfo.reawardAmt of rewardInfo.rewardCurrency.
+        }
+    })
+    ```
+
+    <Warning>
+      This callback can fire more than once per ad view, once per milestone the player reaches. Each call carries the running total for that view, not an extra amount. Set the user's reward to the latest total, don't add each call.
+    </Warning>
+  </Step>
+</Steps>
+
+## Placements
+
+A placement identifies where in your app an ad slot lives, for example `101` for a "revive" slot and `103` for a "store reward" slot. The SDK sends it as `imp[].ext.placement_id`.
+
+- Leave out `placementId` to use the default placement, `1`.
+- A `placementId` of `0` or less is a caller error. Fix the call site.
+
+## Full example
+
+```kotlin MainActivity.kt
+class MainActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        AdPlayXSDK.initialize(this, appToken = "YOUR_APP_TOKEN", object : SdkInitListener {
+            override fun onInitSuccess() {
+                AdPlayXSDK.setAdLifecycleListener(object : AdLifecycleListener {
+                    override fun onAdLoaded(placementId: Int) {
+                        watchAdButton.isEnabled = true
+                    }
+                    override fun onAdFailedToLoad(placementId: Int, error: Exception) {
+                        watchAdButton.isEnabled = false
+                    }
+                    override fun onAdClosed(placementId: Int, rewarded: Boolean, reward: AdReward) {
+                        AdPlayXSDK.loadAd(placementId = 101) // preload the next one
+                    }
+                })
+
+                AdPlayXSDK.setAdsRewardsInfoCallbackListener(object : AdRewardsInfoCallbackListener {
+                    override fun onRewardInfoReceived(rewardInfo: RewardInfo) {
+                        creditUser(rewardInfo.reawardAmt, rewardInfo.rewardCurrency)
+                    }
+                })
+
+                AdPlayXSDK.loadAd(placementId = 101)
+
+                watchAdButton.setOnClickListener {
+                    AdPlayXSDK.showAd(this@MainActivity, placementId = 101) {
+                        watchAdButton.isEnabled = false // no ad available
+                    }
+                }
+            }
+
+            override fun onInitFailure(error: Exception) {
+                Log.e("MainActivity", "AdPlayX init failed", error)
+            }
+        })
+    }
+
+    private fun creditUser(amount: Double, currency: String) { /* ... */ }
+}
+```
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Privacy and consent" icon="shield-check" href="/android/privacy">
+    GDPR, CCPA, COPPA and test mode.
+  </Card>
+  <Card title="API reference" icon="book" href="/android/api-reference">
+    Every method, listener and data type.
+  </Card>
+</Columns>

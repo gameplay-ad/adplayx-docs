@@ -1,0 +1,95 @@
+---
+title: "Bid request"
+description: "Fields in the OpenRTB 2.6 BidRequest that AdPlayX sends and accepts."
+---
+
+AdPlayX uses a standard OpenRTB 2.6 BidRequest. DSPs must respond within `tmax`. Late responses are treated as no-bid.
+
+## BidRequest
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | Required | Unique auction ID. Echo it in `BidResponse.id`. |
+| `imp` | array | Required | Imp objects. One `imp` per request. |
+| `app` | object | Required | The publisher app. |
+| `device` | object | Optional | The device. |
+| `user` | object | Optional | The user, with consent signals. |
+| `at` | integer | Required | Auction type. Always `1` (first-price). |
+| `tmax` | integer | Required | Maximum response time in milliseconds. Late bids aren't evaluated. |
+| `test` | integer | Optional | `1` marks a test auction (not billable). |
+| `cur` | array | Optional | Always `["USD"]`. |
+| `bcat` | array | Optional | Blocked IAB content categories. |
+| `badv` | array | Optional | Blocked advertiser domains. |
+| `regs` | object | Optional | Privacy and regulatory signals. |
+
+## Imp
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | Required | Impression ID. Echo it in the bid's `impid`. |
+| `video` | object | Required | The video object. |
+| `instl` | integer | Optional | `1` marks an interstitial (full-screen) placement. |
+| `rwdd` | integer | Optional | `1` marks a rewarded placement. High-intent inventory that typically earns higher CPMs. |
+| `displaymanager` | string | Optional | Ad SDK that renders the ad, such as `AdPlayx-SDK`. |
+| `displaymanagerver` | string | Optional | SDK version. |
+| `bidfloor` | float | Optional | Minimum bid in USD CPM. |
+| `bidfloorcur` | string | Optional | Floor currency. Always `USD`. |
+| `secure` | integer | Optional | `1` requires HTTPS for all creative assets. |
+| `tagid` | string | Optional | Publisher placement ID. |
+
+## Video
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `mimes` | array | Required | Supported MIME types, such as `["video/mp4"]`. |
+| `minduration` | integer | Optional | Minimum ad duration in seconds. |
+| `maxduration` | integer | Optional | Maximum ad duration in seconds. |
+| `protocols` | array | Optional | Supported VAST protocols: `2` VAST 2.0, `3` VAST 3.0, `5` VAST 2.0 Wrapper, `6` VAST 3.0 Wrapper. |
+| `w`, `h` | integer | Optional | Player width and height in pixels. |
+| `startdelay` | integer | Optional | `0` pre-roll, `-1` mid-roll, `-2` post-roll. |
+| `linearity` | integer | Optional | `1` linear (in-stream). |
+| `plcmt` | integer | Optional | Placement type. `5` is interstitial or floating, typical in-game. |
+| `skip` | integer | Optional | `1` marks the ad skippable. |
+| `skipmin` | integer | Optional | Minimum play time in seconds before skip is available. |
+| `skipafter` | integer | Optional | Seconds before the skip button appears. |
+
+## App
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `bundle` | string | Required | App bundle ID, such as `com.publisher.game`. Used for auth and targeting. |
+| `name` | string | Optional | App name. |
+| `storeurl` | string | Optional | App store URL. |
+| `cat` | array | Optional | IAB content categories. |
+| `publisher` | object | Optional | Sub-object with `id`. |
+
+## Device
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ua` | string | Optional | User-agent string. |
+| `ip` | string | Optional | IPv4 address. |
+| `geo` | object | Optional | `country` (ISO 3166-1 alpha-3), `lat`, `lon`. |
+| `ifa` | string | Optional | Advertising ID (IDFA or GAID). May be all zeros when limit-ad-tracking is on. |
+| `os` | string | Optional | `android` or `ios`. |
+| `osv` | string | Optional | OS version, such as `14.5`. |
+| `make`, `model` | string | Optional | Device manufacturer and model. |
+| `devicetype` | integer | Optional | `4` phone, `5` tablet. |
+| `language` | string | Optional | ISO 639-1 language code. |
+| `connectiontype` | integer | Optional | Network type per OpenRTB 2.6 section 7.14. |
+| `h`, `w` | integer | Optional | Physical screen height and width in pixels. |
+
+## User
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | Optional | Publisher-supplied user ID. |
+| `consent` | string | Conditional | TCF 2.x consent string. Required when `regs.gdpr = 1`. |
+
+## Regs
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `coppa` | integer | Optional | `1` means COPPA applies. |
+| `gdpr` | integer | Optional | `1` means GDPR applies. Send the consent string in `user.consent`. |
+| `ext.us_privacy` | string | Optional | CCPA privacy string, such as `1YNN`. |

@@ -1,0 +1,37 @@
+---
+title: "Prebid Server adapter"
+description: "Add the AdPlayX bidder to your Prebid Server setup for in-app video."
+---
+
+If you already run Prebid Server, add AdPlayX as a bidder next to your existing ones. Your supply reaches the AdPlayX exchange over OpenRTB 2.6.
+
+| Item | Value |
+|---|---|
+| Bidder code | `adplayx` |
+| Format | In-app video |
+| Protocol | OpenRTB 2.6 |
+
+## Get set up
+
+<Steps>
+  <Step title="Get your credentials">
+    Email [monetize@adplayx.com](mailto:monetize@adplayx.com). You receive an app token and placement details for your app.
+  </Step>
+  <Step title="Enable the bidder">
+    Add the `adplayx` bidder to your Prebid Server configuration.
+  </Step>
+  <Step title="Add the bidder to your stored requests">
+    Pass the values AdPlayX gave you in the `imp.ext.prebid.bidder.adplayx` object.
+  </Step>
+  <Step title="Test, then go live">
+    Send test traffic first. Then confirm go-live with your AdPlayX contact.
+  </Step>
+</Steps>
+
+<Warning>
+  The exact bidder parameters come from your onboarding. Confirm them with AdPlayX before you go live.
+</Warning>
+
+## Prefer to connect directly?
+
+Send bid requests straight to the exchange. See [Supply integration](/openrtb/supply-integration).
