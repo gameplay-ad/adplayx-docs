@@ -21,10 +21,9 @@
         "tab": "Overview",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get started",
             "pages": [
               "index",
-              "how-the-exchange-works",
               "choose-your-integration",
               "rewarded-placement"
             ]

@@ -1,9 +1,332 @@
 ---
 title: "Full examples"
-description: "Complete request and response payloads for a rewarded video auction."
+description: "Sample bid requests and responses for a rewarded video auction, with the personal data removed."
 ---
 
-## Bid request: rewarded video
+## Sample: rewarded video request from Prebid Server
+
+A real-world shape of a rewarded video request, as a Prebid Server sends it. Personal data is removed or replaced with documentation values, and identifiers are examples.
+
+<Note>
+  When you connect through Prebid Server, the `apptoken` and `placementid` travel in `imp.ext.bidder`. When you call the endpoint directly, send them as query parameters instead. See [Supply integration](/openrtb/supply-integration).
+</Note>
+
+```json Sample bid request
+{
+  "id": "1614b4f6-eb00-e526-e328-e8ed447b86c9",
+  "imp": [
+    {
+      "id": "5e9ddd56-80e2-4631-b865-651998e2653e",
+      "video": {
+        "mimes": [
+          "video/mp4",
+          "video/3gpp",
+          "video/3gpp2",
+          "video/quicktime",
+          "video/x-m4v"
+        ],
+        "minduration": 5,
+        "maxduration": 240,
+        "startdelay": 0,
+        "protocols": [
+          2,
+          3,
+          5,
+          6,
+          7,
+          8
+        ],
+        "w": 320,
+        "h": 480,
+        "placement": 5,
+        "plcmt": 3,
+        "linearity": 1,
+        "skipafter": 5,
+        "battr": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          9,
+          14,
+          16,
+          17
+        ],
+        "playbackmethod": [
+          5
+        ],
+        "pos": 7,
+        "companionad": [
+          {
+            "w": 320,
+            "h": 480,
+            "battr": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              8,
+              9,
+              14,
+              16,
+              17
+            ],
+            "pos": 7,
+            "mimes": [
+              "image/jpg",
+              "image/jpeg",
+              "image/png",
+              "text/javascript",
+              "text/html",
+              "application/javascript"
+            ],
+            "api": [
+              3,
+              5,
+              6
+            ],
+            "id": "1",
+            "vcm": 1
+          }
+        ],
+        "api": [
+          3,
+          5,
+          6,
+          7
+        ],
+        "companiontype": [
+          1,
+          2,
+          3
+        ],
+        "ext": {
+          "mraidendcard": 1,
+          "rewarded": 1,
+          "videotype": "rewarded"
+        }
+      },
+      "displaymanager": "Prebid.11.0",
+      "displaymanagerver": "11.0.0",
+      "tagid": "example-placement-1",
+      "bidfloor": 1.99,
+      "bidfloorcur": "USD",
+      "secure": 1,
+      "ext": {
+        "bidder": {
+          "apptoken": "YOUR_APP_TOKEN",
+          "placementid": "42"
+        },
+        "gpid": "example-placement-1",
+        "hb": 1,
+        "tid": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  ],
+  "app": {
+    "id": "123456",
+    "name": "Example Puzzle Game",
+    "bundle": "1234567890",
+    "domain": "www.example.com",
+    "storeurl": "https://apps.apple.com/us/app/example-puzzle-game/id1234567890",
+    "cat": [
+      "IAB9-30",
+      "IAB9"
+    ],
+    "ver": "498",
+    "publisher": {
+      "id": "654321",
+      "name": "Example Publisher Ltd"
+    },
+    "ext": {
+      "inventorypartnerdomain": "example.com"
+    }
+  },
+  "device": {
+    "geo": {
+      "country": "US",
+      "region": "ny",
+      "city": "New York",
+      "type": 2
+    },
+    "dnt": 1,
+    "lmt": 1,
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+    "ip": "203.0.113.42",
+    "devicetype": 4,
+    "make": "Apple",
+    "model": "iPhone14,3",
+    "os": "ios",
+    "osv": "18.7",
+    "hwv": "iPhone14,3",
+    "h": 926,
+    "w": 428,
+    "pxratio": 3,
+    "js": 1,
+    "language": "en",
+    "connectiontype": 2
+  },
+  "user": {},
+  "test": 1,
+  "at": 1,
+  "tmax": 819,
+  "cur": [
+    "USD"
+  ],
+  "bcat": [
+    "IAB11",
+    "IAB14-1",
+    "IAB7-39",
+    "IAB26",
+    "IAB25",
+    "IAB24"
+  ],
+  "source": {
+    "fd": 1,
+    "tid": "00000000-0000-4000-8000-000000000002",
+    "schain": {
+      "complete": 1,
+      "nodes": [
+        {
+          "asi": "ssp.example.com",
+          "sid": "1000",
+          "rid": "1614b4f6-eb00-e526-e328-e8ed447b86c9",
+          "hp": 1
+        }
+      ],
+      "ver": "1.0"
+    },
+    "ext": {
+      "omidpn": "ExamplePartner",
+      "omidpv": "1.6.3"
+    }
+  },
+  "regs": {
+    "gdpr": 0
+  },
+  "ext": {
+    "prebid": {
+      "channel": {
+        "name": "app",
+        "version": ""
+      },
+      "server": {
+        "externalurl": "https://pbs.example.com",
+        "gvlid": 1,
+        "datacenter": ""
+      }
+    }
+  }
+}
+```
+
+Things to notice:
+
+- `imp.video.ext.rewarded = 1` and `videotype = "rewarded"` mark a rewarded video placement.
+- `imp.bidfloor` is `1.99` USD CPM. A bid must exceed it.
+- `test = 1` marks the request as a test, so it isn't billable.
+- `device.lmt = 1` means limit ad tracking is on, so there is no `ifa`.
+- `source.schain` carries the supply chain.
+
+## Sample: fill response
+
+The exchange answers the request above with one winning bid. The `price` is above the `1.99` floor, and `lurl` is never included. The `adm` field holds VAST XML with the exchange's tracking beacons added.
+
+```json Sample bid response
+{
+  "id": "1614b4f6-eb00-e526-e328-e8ed447b86c9",
+  "bidid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "cur": "USD",
+  "seatbid": [
+    {
+      "seat": "dsp-seat-01",
+      "group": 0,
+      "bid": [
+        {
+          "id": "bid-xyz-789",
+          "impid": "5e9ddd56-80e2-4631-b865-651998e2653e",
+          "price": 2.45,
+          "adm": "<VAST version=\"3.0\"><Ad id=\"ad-4421\"><InLine><AdSystem>Example DSP</AdSystem><AdTitle>Example rewarded video</AdTitle><Impression><![CDATA[https://track.adplayx.io/ortb/v1/beacon/impression?...]]></Impression><Creatives><Creative><Linear skipoffset=\"00:00:05\"><Duration>00:00:15</Duration><TrackingEvents><Tracking event=\"start\"><![CDATA[https://track.adplayx.io/ortb/v1/beacon/start?...]]></Tracking><Tracking event=\"firstQuartile\"><![CDATA[https://track.adplayx.io/ortb/v1/beacon/q1?...]]></Tracking><Tracking event=\"midpoint\"><![CDATA[https://track.adplayx.io/ortb/v1/beacon/mid?...]]></Tracking><Tracking event=\"thirdQuartile\"><![CDATA[https://track.adplayx.io/ortb/v1/beacon/q3?...]]></Tracking><Tracking event=\"complete\"><![CDATA[https://track.adplayx.io/ortb/v1/beacon/complete?...]]></Tracking></TrackingEvents><VideoClicks><ClickThrough><![CDATA[https://advertiser.example.com/landing]]></ClickThrough><ClickTracking><![CDATA[https://track.adplayx.io/ortb/v1/beacon/click?...]]></ClickTracking></VideoClicks><MediaFiles><MediaFile delivery=\"progressive\" type=\"video/mp4\" width=\"1280\" height=\"720\"><![CDATA[https://cdn.example.com/creative-002.mp4]]></MediaFile></MediaFiles></Linear></Creative></Creatives><Error><![CDATA[https://track.adplayx.io/ortb/v1/beacon/error?...]]></Error></InLine></Ad></VAST>",
+          "nurl": "https://dsp.example.com/win?price=2.4500&id=1614b4f6-eb00-e526-e328-e8ed447b86c9",
+          "burl": "https://track.adplayx.io/ortb/v1/beacon/billing?...",
+          "adid": "ad-4421",
+          "adomain": [
+            "advertiser.example.com"
+          ],
+          "cid": "campaign-88",
+          "crid": "creative-002",
+          "cat": [
+            "IAB9"
+          ],
+          "w": 1280,
+          "h": 720
+        }
+      ]
+    }
+  ]
+}
+```
+
+The same response with the VAST pretty-printed:
+
+```xml VAST in adm
+<VAST version="3.0">
+<Ad id="ad-4421">
+<InLine>
+<AdSystem>Example DSP</AdSystem>
+<AdTitle>Example rewarded video</AdTitle>
+<Impression>
+<![CDATA[https://track.adplayx.io/ortb/v1/beacon/impression?...]]>
+</Impression>
+<Creatives>
+<Creative>
+<Linear skipoffset="00:00:05">
+<Duration>00:00:15</Duration>
+<TrackingEvents>
+<Tracking event="start">
+<![CDATA[https://track.adplayx.io/ortb/v1/beacon/start?...]]>
+</Tracking>
+<Tracking event="firstQuartile">
+<![CDATA[https://track.adplayx.io/ortb/v1/beacon/q1?...]]>
+</Tracking>
+<Tracking event="midpoint">
+<![CDATA[https://track.adplayx.io/ortb/v1/beacon/mid?...]]>
+</Tracking>
+<Tracking event="thirdQuartile">
+<![CDATA[https://track.adplayx.io/ortb/v1/beacon/q3?...]]>
+</Tracking>
+<Tracking event="complete">
+<![CDATA[https://track.adplayx.io/ortb/v1/beacon/complete?...]]>
+</Tracking>
+</TrackingEvents>
+<VideoClicks>
+<ClickThrough>
+<![CDATA[https://advertiser.example.com/landing]]>
+</ClickThrough>
+<ClickTracking>
+<![CDATA[https://track.adplayx.io/ortb/v1/beacon/click?...]]>
+</ClickTracking>
+</VideoClicks>
+<MediaFiles>
+<MediaFile delivery="progressive" type="video/mp4" width="1280" height="720">
+<![CDATA[https://cdn.example.com/creative-002.mp4]]>
+</MediaFile>
+</MediaFiles>
+</Linear>
+</Creative>
+</Creatives>
+<Error>
+<![CDATA[https://track.adplayx.io/ortb/v1/beacon/error?...]]>
+</Error>
+</InLine>
+</Ad>
+</VAST>
+```
+
+## Minimal example: bid request
 
 AdPlayX sends this to each eligible DSP. Supply partners send the same shape to the auction endpoint.
 
@@ -62,7 +385,7 @@ POST https://api.adplayx.net/v1.0/ortb?apptoken={your-token}&placementid=42
 }
 ```
 
-## Bid response: winning bid (DSP to exchange)
+## Minimal example: DSP bid response
 
 ```json Bid response
 {
@@ -90,7 +413,7 @@ POST https://api.adplayx.net/v1.0/ortb?apptoken={your-token}&placementid=42
 }
 ```
 
-## Exchange response: fill (exchange to publisher)
+## Minimal example: exchange fill response
 
 <Note>
   `lurl` is stripped and never forwarded to the publisher. `adm` holds beacon-enriched VAST XML.

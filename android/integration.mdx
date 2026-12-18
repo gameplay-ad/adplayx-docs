@@ -22,34 +22,49 @@ You also need an **app token** for your app. Email [monetize@adplayx.com](mailto
 
 ## Install
 
-<Tabs>
-  <Tab title="Maven">
-    ```groovy build.gradle
-    dependencies {
-        implementation 'com.adplayx:ads-sdk:1.0.0'
-    }
-    ```
+The SDK ships as a single AAR file.
 
-    <Warning>
-      Confirm with your AdPlayX contact that this version is published before you rely on it. If it isn't, use the AAR.
-    </Warning>
-  </Tab>
-  <Tab title="AAR">
-    Copy `ads-sdk-fat-1.0.0.aar` into your app's `libs` folder, then add:
+<Steps>
+  <Step title="Get the AAR">
+    Ask your AdPlayX contact for the latest `ads-sdk-fat-1.0.0.aar`.
+  </Step>
+  <Step title="Add it to your app">
+    Copy the file into your app module's `libs` folder, then add it and its dependencies to `build.gradle`:
 
     ```groovy build.gradle
     dependencies {
         implementation files('libs/ads-sdk-fat-1.0.0.aar')
 
-        // Required dependencies
+        // Required by the SDK
         implementation 'androidx.core:core-ktx:1.12.0'
+        implementation 'androidx.appcompat:appcompat:1.6.1'
+        implementation 'com.google.android.material:material:1.11.0'
         implementation 'com.google.android.gms:play-services-location:21.0.1'
+        implementation 'com.google.android.gms:play-services-ads-identifier:18.1.0'
         implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+        implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+        implementation 'com.squareup.retrofit2:converter-scalars:2.9.0'
+        implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+        implementation 'org.jsoup:jsoup:1.17.2'
+        implementation 'com.github.bumptech.glide:glide:5.0.5'
         implementation 'androidx.media3:media3-exoplayer:1.2.0'
+        implementation 'androidx.media3:media3-ui:1.2.0'
     }
     ```
-  </Tab>
-</Tabs>
+
+    Newer versions of these libraries also work. The QR Play demo app builds with Retrofit 3.0, OkHttp 5.1 and Media3 1.8.
+  </Step>
+  <Step title="Add the permissions">
+    ```xml AndroidManifest.xml
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  A Maven Central artifact isn't published yet. Use the AAR for now.
+</Note>
 
 ## Integrate
 
@@ -58,6 +73,9 @@ You also need an **app token** for your app. Email [monetize@adplayx.com](mailto
     Call this once, as early as you can, for example in `Application.onCreate()` or your launcher `Activity`. Nothing else works until it succeeds.
 
     ```kotlin
+    import com.adplayx.sdk.AdPlayXSDK
+    import com.adplayx.sdk.interfaces.SdkInitListener
+
     AdPlayXSDK.initialize(context, appToken = "YOUR_APP_TOKEN", object : SdkInitListener {
         override fun onInitSuccess() {
             // The SDK is ready. Configure user data and register listeners here.
