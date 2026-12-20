@@ -11,6 +11,7 @@ All public methods live on the `AdPlayXSDK` singleton, `com.adplayx.sdk.AdPlayXS
 import com.adplayx.sdk.AdPlayXSDK
 import com.adplayx.sdk.interfaces.*      // listeners, AdReward, RewardInfo
 import com.adplayx.sdk.bridge.data.*     // UserGender, UserAgeGroup, UserGeoLocation
+import com.adplayx.sdk.core.logger.LogLevel  // for setLoggingLevel
 ```
 
 ## Initialization
@@ -54,6 +55,15 @@ Call these after `onInitSuccess()`.
 | `showAdButton(container, context, placementId = 1, onButtonClicked = null, listener = null)` | Attaches the SDK button inside your own `ViewGroup`. |
 
 `launchAds(activity)` is deprecated. Use `showAd(activity)`.
+
+## Logging
+
+| Method | Description |
+|---|---|
+| `setLoggingLevel(level: LogLevel)` | Sets how much the SDK logs: `DEBUG`, `INFO`, `WARN`, `ERROR` or `NONE`. Overrides the default for the current build. |
+| `setDebugLogging(enabled: Boolean)` | Also logs full HTTP request and response bodies. Use it only while debugging. |
+
+By default the SDK logs everything in a debuggable build and only warnings and errors in a release build. See [Logging](/android/integration#logging).
 
 ## Listeners
 

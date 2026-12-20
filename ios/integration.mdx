@@ -217,6 +217,26 @@ let button = AdPlayXSDK.shared.addWatchAdButton(
 )
 ```
 
+## Logging
+
+The SDK picks its logging level from your app, so you don't need to configure anything:
+
+| Build | What the SDK logs |
+|---|---|
+| Debug (Xcode run, simulator) | Everything: lifecycle, requests, caching and playback. |
+| Release (App Store, TestFlight, ad-hoc) | Warnings and errors only. |
+
+Release builds skip debug logging entirely, which keeps ad loading fast.
+
+To change it, call `setLoggingLevel` before you initialize the SDK:
+
+```swift
+AdPlayXSDK.setLoggingLevel(.info)   // .debug, .info, .warning, .error or .none
+AdPlayXSDK.setLoggingLevel(.none)   // silence the SDK completely
+```
+
+A level you set always overrides the default. For example, use `.debug` in a release build to investigate an issue.
+
 ## Next steps
 
 <Columns cols={2}>

@@ -87,9 +87,19 @@ All methods are optional.
 | `cancelled` | The user cancelled. |
 | `unknown(String)` | Any other error. |
 
-## Debug logging
+## Logging
+
+| Method | Description |
+|---|---|
+| `AdPlayXSDK.setLoggingLevel(_ level: AdPlayXLogLevel)` | Sets how much the SDK logs: `.debug`, `.info`, `.warning`, `.error` or `.none`. Overrides the default for the current build. |
 
 ```swift
-AdLogger.shared.isEnabled = true
-AdLogger.shared.logLevel = .debug   // .debug, .info, .warning, .error
+AdPlayXSDK.setLoggingLevel(.info)
+AdPlayXSDK.setLoggingLevel(.none)   // silence the SDK completely
 ```
+
+```objc
+[AdPlayXSDK setLoggingLevel:AdPlayXLogLevelInfo];
+```
+
+By default the SDK logs everything in a debug build and on the simulator, and only warnings and errors in a release build (App Store, TestFlight and ad-hoc). See [Logging](/ios/integration#logging).

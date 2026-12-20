@@ -199,6 +199,28 @@ A placement identifies where in your app an ad slot lives, for example `101` for
 - Leave out `placementId` to use the default placement, `1`.
 - A `placementId` of `0` or less is a caller error. Fix the call site.
 
+## Logging
+
+The SDK picks its logging level from your app, so you don't need to configure anything:
+
+| Build | What the SDK logs |
+|---|---|
+| Debug (debuggable) | Everything: lifecycle, requests, caching and playback. |
+| Release | Warnings and errors only. |
+
+Release builds skip debug logging entirely, which keeps ad loading fast.
+
+To change it, call `setLoggingLevel` before `initialize()`:
+
+```kotlin
+import com.adplayx.sdk.core.logger.LogLevel
+
+AdPlayXSDK.setLoggingLevel(LogLevel.INFO)   // DEBUG, INFO, WARN, ERROR or NONE
+AdPlayXSDK.setLoggingLevel(LogLevel.NONE)   // silence the SDK completely
+```
+
+A level you set always overrides the default. For example, use `LogLevel.DEBUG` in a release build to investigate an issue.
+
 ## Full example
 
 ```kotlin MainActivity.kt
