@@ -22,14 +22,24 @@ You also need an **app token** for your app. Email [monetize@adplayx.com](mailto
 
 ## Install
 
-The SDK ships as an XCFramework.
+Install the SDK with Swift Package Manager. It's a prebuilt XCFramework, so there's no source build.
 
 <Steps>
-  <Step title="Get the framework">
-    Ask your AdPlayX contact for the latest `AdPlayX.xcframework`.
+  <Step title="Add the package">
+    In Xcode, choose **File > Add Package Dependencies**, enter `https://github.com/gameplay-ad/ios-sdk.git`, and set the rule to **Up to Next Major Version** from `1.1.0`.
+
+    Or add it to your `Package.swift`:
+
+    ```swift
+    .package(url: "https://github.com/gameplay-ad/ios-sdk.git", from: "1.1.0")
+    ```
   </Step>
-  <Step title="Add it to your project">
-    Drag `AdPlayX.xcframework` into Xcode. In your target's **General** tab, open **Frameworks, Libraries, and Embedded Content** and set it to **Embed & Sign**.
+  <Step title="Choose the product">
+    Add the **AdPlayX** product to your app target.
+
+    <Tip>
+      Prefer to add the framework by hand? Download `AdPlayX.xcframework.zip` from the [Releases page](https://github.com/gameplay-ad/ios-sdk/releases), drag the XCFramework into Xcode, and set it to **Embed & Sign** under **Frameworks, Libraries, and Embedded Content**.
+    </Tip>
   </Step>
   <Step title="Update Info.plist">
     Video ads can load assets over HTTP, because VAST responses may contain third-party URLs that still use it. Add this key.

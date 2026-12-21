@@ -26,15 +26,19 @@ The AdPlayX adapter serves rewarded video and interstitial video ads through AdM
     The adapter class is `com.adplayx.sdk.admob.AdPlayXMediationAdapter`.
   </Tab>
   <Tab title="iOS">
-    Your app needs `AdPlayX`, `Google-Mobile-Ads-SDK` 11 or later, and the adapter.
+    Install the adapter with Swift Package Manager. Adding it also adds `AdPlayX` and the Google Mobile Ads SDK (version 11 or later).
 
-    Add the adapter's Swift files to your app target:
-
-    ```text
-    MediationAdapters/AdMob/Sources/*.swift
-    ```
-
-    Or use the `AdPlayXAdMobAdapter` pod, which depends on `AdPlayX` and `Google-Mobile-Ads-SDK` 11 or later.
+    <Steps>
+      <Step title="Add the package">
+        In Xcode, choose **File > Add Package Dependencies**, enter `https://github.com/gameplay-ad/ios-sdk.git`, and pick **Up to Next Major Version** from `1.1.0`.
+      </Step>
+      <Step title="Choose the product">
+        Add the **AdPlayXAdMobAdapter** product to your app target.
+      </Step>
+      <Step title="Add the linker flag">
+        In your target's **Build Settings**, add `-ObjC` to **Other Linker Flags**. AdMob finds the adapter by class name, and this flag keeps it in your app.
+      </Step>
+    </Steps>
 
     The adapter class is `AdPlayXMediationAdapter`.
   </Tab>

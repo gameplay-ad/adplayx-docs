@@ -26,15 +26,19 @@ The AdPlayX adapter serves rewarded video and interstitial video ads in a MAX wa
     The adapter class is `com.applovin.mediation.adapters.AdPlayXMediationAdapter`. It sits in the `com.applovin.mediation.adapters` package because MAX requires that.
   </Tab>
   <Tab title="iOS">
-    Your app needs `AdPlayX`, `AppLovinSDK` 12 or later, and the adapter.
+    Install the adapter with Swift Package Manager. Adding it also adds `AdPlayX` and the AppLovin MAX SDK (version 12 or later).
 
-    Add the adapter's Swift files to your app target:
-
-    ```text
-    MediationAdapters/Max/Sources/*.swift
-    ```
-
-    Or use the `AdPlayXMaxAdapter` pod, which depends on `AdPlayX` and `AppLovinSDK` 12 or later.
+    <Steps>
+      <Step title="Add the package">
+        In Xcode, choose **File > Add Package Dependencies**, enter `https://github.com/gameplay-ad/ios-sdk.git`, and pick **Up to Next Major Version** from `1.1.0`.
+      </Step>
+      <Step title="Choose the product">
+        Add the **AdPlayXMaxAdapter** product to your app target.
+      </Step>
+      <Step title="Add the linker flag">
+        In your target's **Build Settings**, add `-ObjC` to **Other Linker Flags**. MAX finds the adapter by class name, and this flag keeps it in your app.
+      </Step>
+    </Steps>
 
     The adapter class is `ALAdPlayXMediationAdapter`.
   </Tab>
