@@ -17,9 +17,16 @@ If you already mediate with Google or AppLovin, you can add AdPlayX as an ad sou
   MAX support is waterfall only. There is no in-app bidding token.
 </Info>
 
-<Info>
-  **iOS requirements:** the AdMob and Ad Manager adapter needs Google Mobile Ads SDK 12 or later (Xcode 16). The MAX adapter needs AppLovin MAX SDK 12 or later.
-</Info>
+## Supported SDK versions
+
+The latest versions each AdPlayX adapter supports:
+
+| Mediation SDK | Android | iOS |
+|---|---|---|
+| Google AdMob and Google Ad Manager | Google Mobile Ads SDK 24.5.0 | Google Mobile Ads SDK 13.13.0 (12.0 or later) |
+| AppLovin MAX | AppLovin MAX SDK 13.0.0 or later | AppLovin MAX SDK 12.6.1 (12.0 or later) |
+
+The iOS AdMob and Google Ad Manager adapter needs Xcode 16 or later. The adapters add very little to your app: they are small source modules on top of the AdPlayX SDK, which is about 0.3 MB on Android and 1.4 MB on iOS.
 
 ## How it works
 
